@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.26.2",
+  "packageManager": "pnpm@12.23.0",
   "nx": {
     "includedScripts": []
   },
@@ -21,7 +21,7 @@
     "format:check": "prettier --check .",
     "lines:check": "node tools/check-file-lines.ts",
     "smoke": "node --env-file-if-exists=.env tools/smoke.ts",
-    "verify": "pnpm format:check && pnpm lines:check && nx run-many -t lint typecheck build && git ls-files --error-unmatch -- libs/shared/graphql/schema.graphql && git diff --exit-code -- libs/shared/graphql/schema.graphql"
+    "verify": "pnpm format:check && pnpm lines:check && nx run-many -t lint typecheck build test && git ls-files --error-unmatch -- libs/shared/graphql/schema.graphql && git diff --exit-code -- libs/shared/graphql/schema.graphql"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -31,7 +31,7 @@
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-vue": "10.12.1",
-    "graphql": "16.14.1",
+    "graphql": "16.15.0",
     "nx": "24.1.0",
     "prettier": "3.10.1",
     "prisma": "7.10.1",

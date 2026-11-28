@@ -4,7 +4,7 @@ WORKDIR /workspace
 
 ENV NX_DAEMON=false NX_NO_CLOUD=true
 RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
-RUN npm install --global pnpm@10.26.2
+RUN npm install --global pnpm@12.23.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/backend/package.json apps/backend/
 COPY apps/frontend/package.json apps/frontend/

@@ -1,18 +1,25 @@
 <script setup lang="ts">
-import { useQuery } from '@vue/apollo-composable'
-import { computed } from 'vue'
+import { onMounted, ref } from 'vue'
 import { WorkspaceReadinessDocument } from '../../graphql/__generated__/graphql'
+import { apolloClient } from '../../graphql/client'
 
-const { result, loading, error, refetch } = useQuery(WorkspaceReadinessDocument)
-const ready = computed(() => result.value?.workspaceReady === true && !error.value)
+const loading = ref(true)
+const ready = ref(false)
 
-async function retry(): Promise<void> {
+async function load(): Promise<void> {
+  loading.value = true
+
   try {
-    await refetch()
+    const { data } = await apolloClient.query({ query: WorkspaceReadinessDocument, fetchPolicy: 'network-only' })
+    ready.value = data?.workspaceReady === true
   } catch {
-    // The Apollo error state renders the retry feedback.
+    ready.value = false
+  } finally {
+    loading.value = false
   }
 }
+
+onMounted(load)
 </script>
 
 <template>
@@ -22,7 +29,7 @@ async function retry(): Promise<void> {
     <p v-else-if="ready" role="status">Database connected.</p>
     <template v-else>
       <p role="alert">Database connection unavailable.</p>
-      <button type="button" @click="retry">Retry</button>
+      <button type="button" @click="load">Retry</button>
     </template>
   </main>
 </template>

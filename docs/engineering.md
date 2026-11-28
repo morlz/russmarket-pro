@@ -31,7 +31,11 @@ Use `libs/backend/feature/<domain>/` for a server feature that warrants an indep
 1. Add a Nest module with its service and resolver. Register the module in `AppModule`. Keep validation and transaction rules in the service and keep GraphQL decorators and argument binding in the resolver. Match the GraphQL and TypeScript nullability contracts.
 2. Reuse `PrismaService` from `PrismaModule`. Make changes in `apps/backend/prisma/schema.prisma` and add a forward migration using the worktree database. Add the feature's resolver list to `apps/backend/src/graphql/write-schema.ts`.
 3. Add a named GraphQL operation under the implementing Vue feature. Run `pnpm nx run shared-graphql:generate`. It generates Prisma Client, compiles the API, writes the schema from the registered resolvers, and emits typed client documents. Commit the schema changes with their resolver changes. The generated Prisma and frontend TypeScript files are ignored.
-4. Pass the generated operation to a typed Apollo composable. Keep loading, error, retry, empty, and success states distinguishable. Register the lazy-loaded route in the central router.
+4. Pass the generated document to the shared Apollo client from a typed Vue composable. Keep loading, error, retry, empty, and success states distinguishable. Register the lazy-loaded route in the central router.
 5. Run `pnpm verify`, then verify through the browser and real database. When contracts change, regenerate and stage the schema before the reproducibility check. Compare layout and behavior to the named Figma states and check both locales.
 
 Use `pnpm nx show project <name>` to inspect targets. The existing `workspaceReady` flow is a small end-to-end example across Nest, Prisma, generated GraphQL, and Vue.
+
+## Dependency versions
+
+Use the newest stable releases that work together. Check upstream peer ranges, shared tooling, and the actual build before updating the lockfile. The workspace uses the mainstream pnpm release channel and the current Node LTS. TypeScript 6 is the newest line supported by the current versions of NestJS GraphQL, Nx, and typescript-eslint. Apollo Server 5 requires GraphQL.js 16. Prisma ORM 7 is the stable release and supports the PostgreSQL 18 version used for local volumes and deploys.

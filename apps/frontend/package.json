@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@apollo/client": "3.14.1",
-    "@vue/apollo-composable": "4.2.2",
-    "graphql": "16.14.1",
+    "@apollo/client": "4.3.8",
+    "graphql": "16.15.0",
+    "rxjs": "7.8.2",
     "vue": "3.5.46",
     "vue-router": "5.5.3"
   },
