@@ -1,6 +1,6 @@
 # Docker Compose deployment
 
-The default Compose stack runs PostgreSQL, a one-shot Prisma migration service, a non-root NestJS API, and an unprivileged NGINX server for the Vue build. NGINX serves the frontend and proxies `/graphql` and `/healthz` on the same origin. Only the web port is published to the host, on loopback.
+The default Compose stack runs PostgreSQL, a one-shot Prisma migration service, a non-root NestJS API, and an unprivileged NGINX server for the Vue build. NGINX serves the frontend and proxies `/graphql` and `/healthz` on the same origin. GraphQL queries and mutations use HTTP. Subscriptions use WebSocket upgrades on `/graphql`. Only the web port is published to the host, on loopback.
 
 ## Hosted demo
 
@@ -22,6 +22,8 @@ curl --fail --show-error http://127.0.0.1:18120/healthz
 ```
 
 From an external client, verify the [public HTTPS health endpoint](https://pro.russmarket.moonlightentry.space/healthz) and open the scheduler.
+
+For releases that affect subscriptions, verify that `wss://pro.russmarket.moonlightentry.space/graphql` accepts `graphql-transport-ws` and that `subscription { scheduleChanges { revision } }` returns the saved revision. The backend shares one PostgreSQL listener session per process with active subscriptions. Give that listener a direct or session-pooled PostgreSQL connection so it can retain its `LISTEN` registration.
 
 For an update, back up PostgreSQL before schema changes. Stage the reviewed source under a new release directory and use that directory in the Compose command with `up -d --build --wait`. For a frontend-only update, use `up -d --no-deps --build --wait web`. Keep the Compose project name, PostgreSQL volume, and deployment environment stable.
 

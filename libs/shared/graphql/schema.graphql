@@ -79,3 +79,7 @@ input ShiftChangeInput {
   startMinute: Int
   templateId: ID
 }
+
+type Subscription {
+  scheduleChanges: ScheduleRevision!
+}

@@ -1,4 +1,5 @@
 import { Field, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql'
+import type { Schedule } from '../../prisma/generated/client.js'
 import { ScheduleEmployeeRole, ScheduleTemplateKind } from '../../prisma/generated/enums.js'
 
 registerEnumType(ScheduleEmployeeRole, { name: 'ScheduleEmployeeRole' })
@@ -83,4 +84,13 @@ export class ScheduleRevision {
 
   @Field(() => String, { nullable: true })
   publishedAt!: string | null
+}
+
+export type StoredRevision = Pick<Schedule, 'revision' | 'publishedAt'>
+
+export function revisionView(schedule: StoredRevision): ScheduleRevision {
+  return Object.assign(new ScheduleRevision(), {
+    revision: schedule.revision,
+    publishedAt: schedule.publishedAt?.toISOString() ?? null
+  })
 }

@@ -14,6 +14,10 @@ type Mutation {
   publishSchedule(input: PublishScheduleInput!): ScheduleRevision!
 }
 
+type Subscription {
+  scheduleChanges: ScheduleRevision!
+}
+
 type ScheduleView {
   id: ID!
   revision: Int!
@@ -93,6 +97,12 @@ input PublishScheduleInput {
 - Publish requires a saved revision and sets an ISO timestamp on the same record. Publishing increments the revision once. A replay for the current published revision or its immediately preceding draft revision returns the existing publication.
 - Return `BAD_USER_INPUT` for invalid application inputs and `SCHEDULE_CONFLICT` for a stale revision. The editor can keep pending cell changes visible while resolving a conflict.
 - Store the schedule, roster, three template definitions, and shift assignments in PostgreSQL. The demo initializes one workspace with a synthetic roster and an empty schedule. Existing drafts and saved shifts survive application startup and migration reruns.
+
+## Live revisions
+
+Subscribe to `scheduleChanges { revision publishedAt }` on `/graphql` with the `graphql-transport-ws` WebSocket subprotocol. A subscription starts with the stored revision. Effective Save and Publish operations notify subscribers after the transaction commits. The stream can coalesce changes to the latest revision and sends the current state on reconnect. Read the displayed dates with `schedule(from, to)` after a newer revision.
+
+See the [live revision plan](schedule-subscriptions.md) for editor behavior and verification.
 
 ## Deployment and verification
 

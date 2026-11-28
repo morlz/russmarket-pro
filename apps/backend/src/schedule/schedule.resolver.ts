@@ -1,14 +1,19 @@
 import { UseFilters } from '@nestjs/common'
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql'
+import { Args, Mutation, Query, Resolver, Subscription } from '@nestjs/graphql'
 import { PublishScheduleInput, SaveScheduleInput } from './inputs/schedule.input.js'
 import { ScheduleRevision, ScheduleView } from './models/schedule.model.js'
+import type { ScheduleChangeIterator } from './schedule-change-iterator.js'
+import { ScheduleChangesService } from './schedule-changes.service.js'
 import { ScheduleErrorFilter } from './schedule-error.filter.js'
 import { ScheduleService } from './schedule.service.js'
 
 @Resolver()
 @UseFilters(ScheduleErrorFilter)
 export class ScheduleResolver {
-  constructor(private readonly scheduleService: ScheduleService) {}
+  constructor(
+    private readonly scheduleService: ScheduleService,
+    private readonly scheduleChangesService: ScheduleChangesService
+  ) {}
 
   @Query(() => ScheduleView)
   schedule(
@@ -26,5 +31,10 @@ export class ScheduleResolver {
   @Mutation(() => ScheduleRevision)
   publishSchedule(@Args('input') input: PublishScheduleInput): Promise<ScheduleRevision> {
     return this.scheduleService.publish(input.expectedRevision)
+  }
+
+  @Subscription(() => ScheduleRevision)
+  scheduleChanges(): ScheduleChangeIterator {
+    return this.scheduleChangesService.subscribe()
   }
 }

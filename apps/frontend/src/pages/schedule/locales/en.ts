@@ -46,7 +46,7 @@ export const calendarEnglish = {
   invalidTime: 'Enter two different, valid times.',
   saveFailed: 'Save could not be confirmed. Your edits are still here.',
   publishFailed: 'Publish could not be confirmed. Try again.',
-  conflict: 'Someone else saved this schedule. Refresh it to review your edits before saving again.',
+  conflict: 'The schedule changed. Refresh it to review your edits before saving again.',
   refresh: 'Refresh schedule',
   tooManyChanges: 'Save up to 500 edited cells at once.',
   savedMessage: 'Schedule saved.',

@@ -234,12 +234,12 @@ async function reconcile(): Promise<void> {
           />
 
           <div v-if="loading && !snapshot" class="calendar-empty" role="status">{{ text.loading }}</div>
-          <div v-else-if="loadFailed" class="calendar-empty" role="alert">
+          <div v-else-if="loadFailed" class="calendar-empty" :class="{ 'calendar-retry-row': snapshot }" role="alert">
             <span>{{ text.loadFailed }}</span>
             <button class="button button-subtle" type="button" @click="retryLoad">{{ text.retry }}</button>
           </div>
-          <div v-else-if="!employees.length" class="calendar-empty" role="status">{{ text.noEmployees }}</div>
-          <template v-else>
+          <div v-if="snapshot && !employees.length" class="calendar-empty" role="status">{{ text.noEmployees }}</div>
+          <template v-else-if="snapshot">
             <p v-if="!matchingEmployees.length" class="calendar-no-results" role="status">{{ text.noMatches }}</p>
             <ShiftCalendarGrid
               ref="calendarGrid"

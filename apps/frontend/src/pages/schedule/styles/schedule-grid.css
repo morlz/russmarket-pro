@@ -21,6 +21,15 @@
   text-align: center;
 }
 
+.calendar-retry-row {
+  flex: 0 0 auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  padding: 0 12px;
+  text-align: left;
+}
+
 .calendar-no-results {
   padding: 4px 12px;
   margin: 0;

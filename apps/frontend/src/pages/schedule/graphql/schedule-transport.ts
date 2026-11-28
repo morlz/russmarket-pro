@@ -6,6 +6,7 @@ import { PublishScheduleDocument } from './__generated__/PublishSchedule.generat
 import { ReadScheduleDocument } from './__generated__/ReadSchedule.generated'
 import { SaveScheduleDocument } from './__generated__/SaveSchedule.generated'
 import type { SaveScheduleMutationVariables } from './__generated__/SaveSchedule.generated'
+import { ScheduleChangesDocument } from './__generated__/ScheduleChanges.generated'
 
 type ShiftChangeInput = SaveScheduleMutationVariables['input']['changes'][number]
 
@@ -18,6 +19,7 @@ type WriteResult = SavedRevision | 'conflict' | null
 
 export interface ScheduleTransport {
   read(range: CalendarRange, signal: AbortSignal): Promise<Schedule | null>
+  subscribe(onRevision: (revision: number) => void): () => void
   save(expectedRevision: number, changes: readonly CellChange[]): Promise<WriteResult>
   publish(expectedRevision: number): Promise<WriteResult>
 }
@@ -55,6 +57,18 @@ export const scheduleTransport: ScheduleTransport = {
       fetchPolicy: 'no-cache'
     })
     return data?.schedule ?? null
+  },
+  subscribe(onRevision) {
+    const subscription = apolloClient.subscribe({ query: ScheduleChangesDocument, fetchPolicy: 'no-cache' }).subscribe({
+      next({ data }) {
+        if (data) onRevision(data.scheduleChanges.revision)
+      },
+      error: () => undefined
+    })
+
+    return () => {
+      subscription.unsubscribe()
+    }
   },
   save(expectedRevision, changes) {
     return write(async () => {

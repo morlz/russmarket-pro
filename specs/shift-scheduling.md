@@ -58,6 +58,7 @@ Use the Figma component samples for search, badge, button, employee row, calenda
 - Keep a move active until the user chooses an empty destination or cancels it. Disable competing edits and writes during a move. Restore cell focus when cancelling or closing a cell picker, and restore search focus when clearing the filter. Numeric template shortcuts apply within the calendar editor.
 - Use the browser's unsaved-changes prompt for reload or document navigation while editing or waiting for a write. Keep the displayed interval consistent with its saved snapshot. Queue new-period reads during a write and disregard superseded reads.
 - Bound GraphQL requests to 15 seconds. If a write cannot be confirmed, retain edits until the server confirms them. A conflict requires a refresh before editing or writing again. Drop an override only when the freshly read value matches it, including cleared cells. Keep changes for dates outside the refreshed range.
+- Keep an open schedule current through GraphQL subscriptions. A newer saved revision refreshes a clean editor. Pending edits stay visible and require a refresh against that revision. Wait for an active Save or Publish to settle before acting on its announcement.
 - Report the workspace as ready when the migrated default schedule exists and the roster, template, and shift tables are readable. The status page cancels obsolete checks on navigation and can retry after a failure. Retry keeps focus on the status message.
 
 ## Quality and release acceptance

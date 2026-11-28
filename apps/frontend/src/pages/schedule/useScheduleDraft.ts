@@ -28,6 +28,10 @@ interface LoadedSchedule {
   schedule: Schedule
 }
 
+interface RevisionNotice {
+  revision: number
+}
+
 export function useScheduleDraft(range: ComputedRef<CalendarRange>, transport: ScheduleTransport) {
   const loaded = shallowRef<LoadedSchedule | null>(null)
   const version = shallowRef<SavedRevision | null>(null)
@@ -37,7 +41,9 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>, transport: S
   const writing = ref<WriteAction | null>(null)
   const conflicted = ref(false)
   const feedback = ref<Feedback | null>(null)
+  const latestNotice = shallowRef<RevisionNotice | null>(null)
   let readController: AbortController | null = null
+  let attemptedNotice: RevisionNotice | null = null
 
   const snapshot = computed(() => {
     const current = loaded.value
@@ -82,7 +88,12 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>, transport: S
       }
 
       loaded.value = { range: interval, schedule }
-      if (dirty.value && !reconcile && version.value && version.value.revision !== schedule.revision) {
+      const previousRevision = version.value?.revision
+      if (
+        dirty.value &&
+        (schedule.revision < (latestNotice.value?.revision ?? 0) ||
+          (!reconcile && previousRevision !== undefined && previousRevision !== schedule.revision))
+      ) {
         conflicted.value = true
         return
       }
@@ -90,7 +101,11 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>, transport: S
       version.value = { revision: schedule.revision, publishedAt: schedule.publishedAt ?? null }
       if (dirty.value) draft.value = reconcileDraft(draft.value, baseline.value, interval.days)
       conflicted.value = false
-      if (reconcile) feedback.value = null
+
+      const confirmedPublish = feedback.value === 'publishFailed' && version.value.publishedAt !== null
+      const confirmedEmptySave = feedback.value === 'saveFailed' && previousRevision === 0 && !dirty.value
+      const advanced = previousRevision !== undefined && schedule.revision > previousRevision
+      if (reconcile || (advanced && (confirmedPublish || confirmedEmptySave))) feedback.value = null
     } catch {
       if (readController === controller && sameCalendarRange(interval, range.value)) loadFailed.value = true
     } finally {
@@ -109,7 +124,25 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>, transport: S
     { immediate: true }
   )
 
+  watch([latestNotice, version, reading, writing, dirty], ([notice, known, isReading, activeWrite, hasDraft]) => {
+    if (isReading || activeWrite || !notice || notice.revision <= (known?.revision ?? -1)) return
+    if (hasDraft) {
+      conflicted.value = true
+      return
+    }
+    if (!snapshot.value && !loadFailed.value) return
+    if (notice === attemptedNotice || (notice.revision === attemptedNotice?.revision && !loadFailed.value)) return
+
+    attemptedNotice = notice
+    void load()
+  })
+
+  const unsubscribe = transport.subscribe((revision) => {
+    // A reconnect can replay the same revision and recover a failed read.
+    if (revision >= (latestNotice.value?.revision ?? 0)) latestNotice.value = { revision }
+  })
   onScopeDispose(() => {
+    unsubscribe()
     readController?.abort()
     readController = null
   })

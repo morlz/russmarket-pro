@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from '../app.module.js'
 import { PrismaService } from '../prisma/prisma.service.js'
+import { verifyScheduleSubscriptions } from './schedule-subscriptions.integration.js'
 import { defaultScheduleId } from './schedule-workspace.js'
 
 const readSchedule = `
@@ -78,7 +79,7 @@ async function assertReadiness(endpoint: URL, ready: boolean): Promise<void> {
   assert.deepEqual(status['data'], { workspaceReady: ready })
 }
 
-await test('GraphQL reads seeded data, saves batches atomically, and publishes a saved revision', async () => {
+await test('GraphQL reads seeded data, saves batches atomically, and publishes a saved revision', async (context) => {
   const testDatabaseUrl = process.env['SCHEDULE_TEST_DATABASE_URL']
   assert(testDatabaseUrl, 'Set SCHEDULE_TEST_DATABASE_URL to a freshly migrated disposable PostgreSQL database.')
   process.env['DATABASE_URL'] = testDatabaseUrl
@@ -244,6 +245,20 @@ await test('GraphQL reads seeded data, saves batches atomically, and publishes a
           ]
         : []
     )
+    await context.test('streams committed revisions across API instances and catches up after reconnect', async () => {
+      await verifyScheduleSubscriptions(
+        prisma,
+        {
+          async save(revision, changes) {
+            return resultData(await save(revision, changes), 'saveSchedule')
+          },
+          async publish(revision) {
+            return resultData(await publish(revision), 'publishSchedule')
+          }
+        },
+        winningRevision
+      )
+    })
   } finally {
     await app.close()
   }

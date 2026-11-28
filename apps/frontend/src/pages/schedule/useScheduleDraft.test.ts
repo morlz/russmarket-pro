@@ -38,8 +38,15 @@ function createDraft(context: TestContext) {
   const writes: PendingWrite[] = []
   const anchor = ref(first)
   const range = computed(() => calendarRange(anchor.value, 'week'))
+  let onRevision: ((revision: number) => void) | undefined
   const transport: ScheduleTransport = {
     read: (range, signal) => new Promise((resolve) => reads.push({ range, signal, resolve })),
+    subscribe(notify) {
+      onRevision = notify
+      return () => {
+        onRevision = undefined
+      }
+    },
     save: (revision, changes) => new Promise((resolve, reject) => writes.push({ revision, changes, resolve, reject })),
     publish: (revision) => new Promise((resolve, reject) => writes.push({ revision, changes: [], resolve, reject }))
   }
@@ -50,7 +57,11 @@ function createDraft(context: TestContext) {
   context.after(() => {
     scope.stop()
   })
-  return { anchor, draft, reads, writes, scope }
+  function announce(revision: number): void {
+    onRevision?.(revision)
+  }
+
+  return { anchor, draft, reads, writes, scope, announce }
 }
 
 await test('a different anchor within the same period keeps the loaded snapshot without another read', async (context) => {
@@ -169,4 +180,162 @@ await test('a lost Save response retains edits until conflict refresh verifies t
   assert.equal(draft.dirty.value, false)
   assert.equal(draft.conflicted.value, false)
   assert.ok(draft.canPublish.value)
+})
+
+await test('matching and older subscription notices are ignored while clean tabs catch up to newer revisions', async (context) => {
+  const { draft, reads, scope, announce } = createDraft(context)
+  const initial = reads[0]
+  assert.ok(initial)
+  announce(1)
+  initial.resolve(schedule(1))
+  await nextTick()
+  assert.equal(reads.length, 1)
+
+  announce(2)
+  announce(3)
+  await nextTick()
+  const update = reads[1]
+  assert.ok(update)
+  assert.equal(update.range.from, first)
+  announce(4)
+  update.resolve(schedule(3))
+  await Promise.resolve()
+  await nextTick()
+
+  const catchup = reads[2]
+  assert.ok(catchup)
+  catchup.resolve(schedule(4, [{ ...cell, ...shift }]))
+  await nextTick()
+  assert.deepEqual(draft.assignments.value.get(cellKey(cell)), shift)
+  announce(3)
+  announce(4)
+  await nextTick()
+  assert.equal(reads.length, 3)
+
+  scope.stop()
+  announce(5)
+  await nextTick()
+  assert.equal(reads.length, 3)
+})
+
+await test('own Save and Publish announcements wait for their acknowledgements', async (context) => {
+  const { draft, reads, writes, announce } = createDraft(context)
+  const initial = reads[0]
+  assert.ok(initial)
+  initial.resolve(schedule(1))
+  await nextTick()
+  assert.ok(draft.update([change]))
+
+  const saving = draft.save()
+  announce(2)
+  await nextTick()
+  assert.equal(draft.conflicted.value, false)
+  const save = writes[0]
+  assert.ok(save)
+  save.resolve({ revision: 2, publishedAt: null })
+  await saving
+  await nextTick()
+  assert.equal(reads.length, 1)
+  assert.ok(draft.canPublish.value)
+
+  const publishing = draft.publish()
+  announce(3)
+  await nextTick()
+  const publish = writes[1]
+  assert.ok(publish)
+  const publishedAt = '2026-06-01T12:00:00.000Z'
+  publish.resolve({ revision: 3, publishedAt })
+  await publishing
+  await nextTick()
+  assert.equal(reads.length, 1)
+  assert.equal(draft.conflicted.value, false)
+  assert.deepEqual(draft.version.value, { revision: 3, publishedAt })
+})
+
+await test('a refresh older than an announced revision preserves even locally matching draft entries', async (context) => {
+  const { draft, reads, announce } = createDraft(context)
+  const initial = reads[0]
+  assert.ok(initial)
+  initial.resolve(schedule(1))
+  await nextTick()
+  assert.ok(draft.update([change]))
+  announce(2)
+  await nextTick()
+  assert.ok(draft.conflicted.value)
+  assert.equal(reads.length, 1)
+
+  const staleRefresh = draft.load(true)
+  announce(3)
+  const matching = reads[1]
+  assert.ok(matching)
+  matching.resolve(schedule(2, [{ ...cell, ...shift }]))
+  await staleRefresh
+  assert.ok(draft.dirty.value)
+  assert.ok(draft.conflicted.value)
+  assert.equal(draft.canSave.value, false)
+
+  const refresh = draft.load(true)
+  const current = reads[2]
+  assert.ok(current)
+  current.resolve(schedule(3))
+  await refresh
+  assert.deepEqual(draft.assignments.value.get(cellKey(cell)), shift)
+  assert.equal(draft.conflicted.value, false)
+  assert.ok(draft.canSave.value)
+})
+
+await test('an unsuccessful automatic refresh retries only after a fresh announcement', async (context) => {
+  const { draft, reads, announce } = createDraft(context)
+  const initial = reads[0]
+  assert.ok(initial)
+  initial.resolve(null)
+  await nextTick()
+
+  announce(2)
+  await nextTick()
+  const automatic = reads[1]
+  assert.ok(automatic)
+  automatic.resolve(null)
+  await nextTick()
+  assert.ok(draft.loadFailed.value)
+  assert.equal(reads.length, 2)
+
+  announce(2)
+  await nextTick()
+  const current = reads[2]
+  assert.ok(current)
+  current.resolve(schedule(2))
+  await nextTick()
+  assert.equal(draft.loadFailed.value, false)
+  assert.equal(draft.version.value?.revision, 2)
+
+  announce(2)
+  await nextTick()
+  assert.equal(reads.length, 3)
+})
+
+await test('a committed publication clears the lost response error on refresh', async (context) => {
+  const { draft, reads, writes, announce } = createDraft(context)
+  const initial = reads[0]
+  assert.ok(initial)
+  initial.resolve(schedule(1))
+  await nextTick()
+
+  const publishing = draft.publish()
+  const write = writes[0]
+  assert.ok(write)
+  announce(2)
+  write.resolve(null)
+  await publishing
+  await nextTick()
+  assert.equal(draft.feedback.value, 'publishFailed')
+
+  const refreshed = reads[1]
+  assert.ok(refreshed)
+  const publishedAt = '2026-06-01T12:00:00.000Z'
+  refreshed.resolve({ ...schedule(2), publishedAt })
+  await nextTick()
+  assert.deepEqual(draft.version.value, { revision: 2, publishedAt })
+  assert.equal(draft.feedback.value, null)
+  assert.equal(draft.canPublish.value, false)
 })

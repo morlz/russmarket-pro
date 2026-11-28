@@ -1,30 +1,22 @@
 import { Injectable } from '@nestjs/common'
 import { Prisma } from '../prisma/generated/client.js'
-import type { Schedule } from '../prisma/generated/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
 import type { SaveScheduleInput } from './inputs/schedule.input.js'
 import {
+  revisionView,
   ScheduleEmployee,
-  ScheduleRevision,
   ScheduleShift,
   ScheduleShiftTemplate,
   ScheduleView
 } from './models/schedule.model.js'
+import type { ScheduleRevision, StoredRevision } from './models/schedule.model.js'
 import { applyScheduleChanges } from './schedule-changes.js'
 import { invalidScheduleInput, scheduleConflict } from './schedule-error.js'
 import { parseChanges, parseRange, validateRevision } from './schedule-input.js'
+import { notifyScheduleChange } from './schedule-notifications.js'
 import { defaultScheduleId } from './schedule-workspace.js'
 
 const defaultSchedule = { id: defaultScheduleId }
-
-type StoredRevision = Pick<Schedule, 'revision' | 'publishedAt'>
-
-function revisionView(schedule: StoredRevision): ScheduleRevision {
-  return Object.assign(new ScheduleRevision(), {
-    revision: schedule.revision,
-    publishedAt: schedule.publishedAt?.toISOString() ?? null
-  })
-}
 
 @Injectable()
 export class ScheduleService {
@@ -95,6 +87,7 @@ export class ScheduleService {
         data: { revision: { increment: 1 }, publishedAt: null }
       })
 
+      await notifyScheduleChange(tx)
       return revisionView(updated)
     })
   }
@@ -110,6 +103,7 @@ export class ScheduleService {
         })
 
         if (updated) {
+          await notifyScheduleChange(tx)
           return revisionView(updated)
         }
       }

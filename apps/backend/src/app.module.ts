@@ -12,6 +12,7 @@ import { ScheduleModule } from './schedule/schedule.module.js'
       path: '/graphql',
       autoSchemaFile: true,
       sortSchema: true,
+      subscriptions: { 'graphql-ws': true },
       graphiql: false,
       introspection: process.env['NODE_ENV'] !== 'production'
     }),
