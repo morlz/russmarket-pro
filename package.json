@@ -14,6 +14,7 @@
     "build": "nx run-many -t build",
     "dev": "nx run-many -t dev --parallel=2",
     "env:setup": "node tools/setup-worktree.ts",
+    "worktree:merge": "node tools/integrate-worktree.ts",
     "db:up": "docker compose -f compose.yaml -f compose.dev.yaml up -d --wait db",
     "db:stop": "docker compose -f compose.yaml -f compose.dev.yaml stop db",
     "db:migrate": "prisma migrate deploy",

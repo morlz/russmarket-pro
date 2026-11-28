@@ -36,3 +36,9 @@ The [product specification](shift-scheduling.md) defines the behavior and Figma 
 1. Replace the central client preset with the near-operation-file preset and typed document generation. Generate each operation in the `__generated__` directory beside its source document. Generate shared input and enum types once beside the canonical schema.
 2. Update client imports, Nx outputs, and ignore rules. Keep the GraphQL schema and existing operations compatible.
 3. Verify generation from a fresh worktree, the resolved toolchain pins, and the full workspace checks.
+
+## Automatic worktree integration
+
+1. Make `pnpm worktree:merge` the completion step for a reviewed feature worktree. Check that its committed state is clean and includes current `origin/dev`, then run `pnpm verify` on that exact revision.
+2. Squash unpublished feature history and preserve published branch history. Publish the reviewed feature and its integration commit together with an atomic fast-forward push. If `dev` advanced, update the feature and verify the new result before retrying. Fast-forward the clean local `dev` checkout after publication.
+3. Exercise fast-forward, squash, repeat runs, failed checks, pending Git operations, dirty checkouts, and competing updates against an isolated Git remote. Run the workspace checks, use the completion command to integrate this change, and deploy the merged revision to the hosted demo.

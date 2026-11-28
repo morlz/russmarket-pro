@@ -11,9 +11,10 @@
 
 - Run `git fetch origin` at the start, on resume, and before integrating or pushing. When `origin/dev` advances, update a clean local `dev` with `git pull --ff-only` and integrate the new base into your feature promptly. Rebase unpublished feature commits. Merge `origin/dev` into an already-published feature branch when rebasing would require rewriting remote history. Rerun affected checks.
 - Check the worktree status before switching or integrating. Preserve other agents' changes. Never run `git stash` or force-push. Coordinate changes to shared contracts and generated artifacts with their owners.
-- Commit completed work on the feature branch and push it to `origin`. Squash unpublished feature commits before the final push. If a branch already has published history, use a squash merge into `dev` to keep that history intact. Integrate a one-commit feature with a fast-forward when possible.
+- Commit completed work on the feature branch. After review and all feature-specific checks pass, run [`pnpm worktree:merge`](docs/worktrees.md#complete-a-feature) automatically from that worktree. The command verifies the committed feature, publishes it to `origin`, and integrates it into `dev`. It squashes unpublished feature commits and preserves published branch history. If `dev` advances first, update the feature, recheck it, and retry.
 - Review every completed feature. Use a fresh subagent for code review when available. Review the behavior and any relevant design, accessibility, performance, migration, or deployment criteria. Fix every finding and repeat the affected review and checks until they pass. Perform the review directly when a fresh reviewer is unavailable.
 - Keep `dev` working and deployable. Merge only complete, reviewed changes with passing checks. Synchronize against `origin/dev` again before merging and pushing. Update local `dev` when you integrate into remote `dev`.
+- After integrating a feature, deploy the updated `dev` revision to the hosted demo using the [deployment guide](docs/deployment.md#hosted-demo). Verify public health and the affected behavior before reporting completion.
 
 ## Architecture and code
 
