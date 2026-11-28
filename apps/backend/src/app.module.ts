@@ -3,6 +3,7 @@ import type { ApolloDriverConfig } from '@nestjs/apollo'
 import { Module } from '@nestjs/common'
 import { GraphQLModule } from '@nestjs/graphql'
 import { HealthModule } from './health/health.module.js'
+import { ScheduleModule } from './schedule/schedule.module.js'
 
 @Module({
   imports: [
@@ -14,7 +15,8 @@ import { HealthModule } from './health/health.module.js'
       graphiql: false,
       introspection: process.env['NODE_ENV'] !== 'production'
     }),
-    HealthModule
+    HealthModule,
+    ScheduleModule
   ]
 })
 export class AppModule {}

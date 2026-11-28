@@ -15,6 +15,55 @@ model Schedule {
   publishedAt DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  shifts      Shift[]
 
   @@map("schedules")
+}
+
+enum ScheduleEmployeeRole {
+  AGENT
+}
+
+enum ScheduleTemplateKind {
+  MORNING
+  DAY
+  EVENING
+}
+
+model Employee {
+  id           String               @id
+  fullName     String
+  role         ScheduleEmployeeRole
+  weeklyHours  Int
+  avatarKey    String?
+  displayOrder Int                  @unique
+  shifts       Shift[]
+
+  @@map("employees")
+}
+
+model ShiftTemplate {
+  id          String               @id
+  kind        ScheduleTemplateKind @unique
+  startMinute Int
+  endMinute   Int
+  shifts      Shift[]
+
+  @@map("shift_templates")
+}
+
+model Shift {
+  scheduleId  String
+  employeeId  String
+  date        DateTime       @db.Date
+  startMinute Int
+  endMinute   Int
+  templateId  String?
+  schedule    Schedule       @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  employee    Employee       @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  template    ShiftTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@id([scheduleId, employeeId, date])
+  @@index([scheduleId, date])
+  @@map("shifts")
 }

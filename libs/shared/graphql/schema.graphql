@@ -1,5 +1,81 @@
 # Generated from the NestJS resolvers. Do not edit.
 
+type Mutation {
+  publishSchedule(input: PublishScheduleInput!): ScheduleRevision!
+  saveSchedule(input: SaveScheduleInput!): ScheduleRevision!
+}
+
+input PublishScheduleInput {
+  expectedRevision: Int!
+}
+
 type Query {
+  schedule(from: String!, to: String!): ScheduleView!
   workspaceReady: Boolean!
+}
+
+input SaveScheduleInput {
+  changes: [ShiftChangeInput!]!
+  expectedRevision: Int!
+}
+
+type ScheduleEmployee {
+  avatarKey: String
+  fullName: String!
+  id: ID!
+  role: ScheduleEmployeeRole!
+  weeklyHours: Int!
+}
+
+enum ScheduleEmployeeRole {
+  AGENT
+}
+
+type ScheduleRevision {
+  publishedAt: String
+  revision: Int!
+}
+
+type ScheduleShift {
+  date: String!
+  employeeId: ID!
+  endMinute: Int!
+  startMinute: Int!
+  templateId: ID
+}
+
+type ScheduleShiftTemplate {
+  endMinute: Int!
+  id: ID!
+  kind: ScheduleTemplateKind!
+  startMinute: Int!
+}
+
+enum ScheduleTemplateKind {
+  DAY
+  EVENING
+  MORNING
+}
+
+type ScheduleView {
+  employees: [ScheduleEmployee!]!
+  id: ID!
+  publishedAt: String
+  revision: Int!
+  shifts: [ScheduleShift!]!
+  templates: [ScheduleShiftTemplate!]!
+}
+
+enum ShiftChangeAction {
+  CLEAR
+  UPSERT
+}
+
+input ShiftChangeInput {
+  action: ShiftChangeAction!
+  date: String!
+  employeeId: ID!
+  endMinute: Int
+  startMinute: Int
+  templateId: ID
 }
