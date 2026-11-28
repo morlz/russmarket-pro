@@ -1,0 +1,139 @@
+.calendar-cell {
+  position: relative;
+}
+
+.shift-grid tbody .calendar-cell[aria-selected='true'] {
+  background: var(--schedule-blue-soft);
+  outline: 1px solid var(--schedule-blue);
+  outline-offset: -1px;
+}
+
+.shift-grid tbody .calendar-cell.is-drop-target {
+  background: #dce7ff;
+  outline: 2px solid var(--schedule-blue);
+  outline-offset: -2px;
+}
+
+.shift-cell-button {
+  display: block;
+  width: 100%;
+  height: 72px;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+}
+
+.shift-cell-button[draggable='true'] {
+  cursor: grab;
+}
+
+.shift-cell-button[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.shift-cell-button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-offset: -3px;
+}
+
+.empty-shift,
+.shift-chip {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 8px;
+}
+
+.empty-shift {
+  border: 2px dashed #eeeef1;
+}
+
+.shift-grid :where(tbody tr:nth-child(even)) .empty-shift {
+  border-color: #ebebef;
+}
+
+.shift-cell-button:hover .empty-shift {
+  border-color: #c8cfea;
+  background: #f7f9fe;
+}
+
+.shift-grid .calendar-cell:is([aria-selected='true'], .is-drop-target) .empty-shift {
+  border-color: transparent;
+  background: transparent;
+}
+
+.shift-cell-button[data-template='morning'] .shift-chip {
+  background: #e8edfc;
+  color: #4262c1;
+}
+
+.shift-cell-button[data-template='day'] .shift-chip {
+  background: #eaddfb;
+  color: #713cc3;
+}
+
+.shift-cell-button[data-template='evening'] .shift-chip {
+  background: #e0f7f6;
+  color: #1c736f;
+}
+
+.shift-cell-button[data-template='custom'] .shift-chip {
+  background: var(--schedule-blue-solid);
+  color: #ffffff;
+}
+
+.shift-time {
+  color: var(--schedule-ink);
+  font-size: clamp(12px, 1vw, 16px);
+  white-space: nowrap;
+}
+
+.shift-time-minutes {
+  font-size: 12px;
+}
+
+.shift-cell-button[data-template='custom'] .shift-time {
+  color: #ffffff;
+}
+
+.shift-duration {
+  font-size: 12px;
+  line-height: 1.1;
+}
+
+.shift-grid-month .shift-duration {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cell-options {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--schedule-blue);
+  color: white !important;
+  transform: translate(-50%, -50%);
+}
+
+.cell-options .calendar-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.assigned-options {
+  top: 4px;
+  right: 4px;
+  left: auto;
+  transform: none;
+}

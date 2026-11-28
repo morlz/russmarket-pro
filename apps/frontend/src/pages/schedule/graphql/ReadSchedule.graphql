@@ -1,0 +1,27 @@
+query ReadSchedule($from: String!, $to: String!) {
+  schedule(from: $from, to: $to) {
+    id
+    revision
+    publishedAt
+    employees {
+      id
+      fullName
+      role
+      weeklyHours
+      avatarKey
+    }
+    templates {
+      id
+      kind
+      startMinute
+      endMinute
+    }
+    shifts {
+      employeeId
+      date
+      startMinute
+      endMinute
+      templateId
+    }
+  }
+}

@@ -10,7 +10,7 @@ The assignment describes one scheduling workspace. Account management, employee 
 
 ## Visual reference and states
 
-The main desktop view has a pale CRM shell, left navigation with a collapse action, a back control above the page title, and Save and Publish at the top right. A white calendar card fills the center. A separate white card on the right contains the template list and two custom time fields. Match the source typography, alignment, surface colors, radii, borders, padding, row heights, and cell states at the prototype's approximately 1700 by 1010 desktop rendering. Validate exact measurements against Figma properties while implementing.
+The main desktop view has a pale CRM shell, left navigation with a collapse action, a back control above the page title, and Save and Publish at the top right. A white calendar card fills the center. A separate white card on the right contains the template list and two custom time fields. Match the source typography, alignment, surface colors, radii, borders, padding, row heights, and cell states at the reference's 1700 by 1024 desktop dimensions. See the [design measurements and browser acceptance](design-verification.md).
 
 | Prototype step | Figma node | State to reproduce                                                                                          |
 | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------- |

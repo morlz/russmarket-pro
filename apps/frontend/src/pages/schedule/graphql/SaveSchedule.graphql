@@ -1,0 +1,6 @@
+mutation SaveSchedule($input: SaveScheduleInput!) {
+  saveSchedule(input: $input) {
+    revision
+    publishedAt
+  }
+}

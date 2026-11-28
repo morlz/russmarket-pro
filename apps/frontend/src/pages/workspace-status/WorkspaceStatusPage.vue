@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { WorkspaceReadinessDocument } from '../../graphql/__generated__/graphql'
 import { apolloClient } from '../../graphql/client'
+import { useScheduleLocale } from '../schedule/locales/useScheduleLocale'
 
+const { text } = useScheduleLocale()
 const loading = ref(true)
 const ready = ref(false)
 
@@ -25,11 +28,12 @@ onMounted(load)
 <template>
   <main>
     <h1>Russmarket Pro</h1>
-    <p v-if="loading" role="status">Checking database connection…</p>
-    <p v-else-if="ready" role="status">Database connected.</p>
+    <RouterLink :to="{ name: 'schedule' }">{{ text.schedules }}</RouterLink>
+    <p v-if="loading" role="status">{{ text.statusChecking }}</p>
+    <p v-else-if="ready" role="status">{{ text.statusConnected }}</p>
     <template v-else>
-      <p role="alert">Database connection unavailable.</p>
-      <button type="button" @click="load">Retry</button>
+      <p role="alert">{{ text.statusFailed }}</p>
+      <button type="button" @click="load">{{ text.retry }}</button>
     </template>
   </main>
 </template>

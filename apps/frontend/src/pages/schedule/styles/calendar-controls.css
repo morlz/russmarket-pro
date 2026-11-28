@@ -1,0 +1,181 @@
+.schedule-toolbar {
+  display: grid;
+  min-height: 48px;
+  flex: 0 0 auto;
+  grid-template-columns: minmax(100px, 400px) minmax(130px, 300px) minmax(140px, 1fr);
+  gap: 8px;
+}
+
+.schedule-search {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--schedule-shell);
+  color: #929299;
+}
+
+.schedule-search input {
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--schedule-ink);
+}
+
+.schedule-search input:focus-visible {
+  outline: none;
+}
+
+.schedule-search:focus-within {
+  outline: 2px solid var(--schedule-blue-text);
+  outline-offset: 1px;
+}
+
+.schedule-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.schedule-search button {
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.schedule-search button .calendar-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.schedule-period-mode {
+  display: flex;
+  align-items: stretch;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--schedule-shell);
+}
+
+.schedule-period-mode button {
+  min-width: 0;
+  flex: 1;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-weight: 500;
+}
+
+.schedule-period-mode button[aria-pressed='true'] {
+  background: var(--schedule-dark);
+  color: white;
+}
+
+.schedule-period-nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.schedule-shell .period-caption {
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selection-toolbar {
+  display: flex;
+  min-height: 48px;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--schedule-dark);
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.selection-counts,
+.selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.selection-counts strong {
+  padding: 4px 8px;
+  border-radius: 16px;
+  background: #575760;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.selection-actions button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.selection-actions button:hover:not(:disabled) {
+  background: #50505a;
+}
+
+.selection-actions button:focus-visible {
+  outline-color: white;
+}
+
+.selection-actions .calendar-icon {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 1150px) {
+  .schedule-toolbar {
+    grid-template-columns: minmax(110px, 1fr) 148px;
+    grid-auto-rows: minmax(36px, auto);
+  }
+
+  .schedule-search,
+  .schedule-period-mode {
+    min-height: 44px;
+  }
+
+  .schedule-period-nav {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .schedule-toolbar {
+    grid-template-columns: minmax(90px, 1fr) 124px;
+    gap: 4px;
+  }
+
+  .schedule-toolbar button,
+  .schedule-search input {
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,147 @@
+.calendar-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100dvh;
+  min-height: 290px;
+  flex-direction: column;
+  padding: 14px;
+  border-right: 1px solid var(--schedule-divider);
+}
+
+.sidebar-heading {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 0;
+  margin-bottom: 12px;
+}
+
+.sidebar-brand {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.sidebar-bell {
+  width: 18px;
+  height: 18px;
+}
+
+.sidebar-navigation {
+  display: grid;
+  gap: 4px;
+}
+
+.sidebar-item {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--schedule-ink);
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+
+.sidebar-item.is-active,
+.sidebar-item:hover {
+  background: var(--schedule-surface);
+}
+
+.sidebar-label {
+  white-space: nowrap;
+}
+
+.sidebar-footer {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.sidebar-languages {
+  display: flex;
+  gap: 2px;
+  padding-left: 4px;
+}
+
+.sidebar-languages button {
+  min-width: 36px;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--schedule-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sidebar-languages button[aria-pressed='true'] {
+  background: var(--schedule-surface);
+  color: var(--schedule-ink);
+}
+
+.calendar-sidebar.is-collapsed .sidebar-heading {
+  justify-content: center;
+  padding: 0;
+}
+
+.calendar-sidebar.is-collapsed :is(.sidebar-bell, .sidebar-label) {
+  display: none;
+}
+
+.calendar-sidebar.is-collapsed .sidebar-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.calendar-sidebar.is-collapsed .sidebar-languages {
+  flex-direction: column;
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .calendar-sidebar {
+    position: relative;
+    display: flex;
+    height: auto;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--schedule-divider);
+  }
+
+  .calendar-sidebar .sidebar-heading {
+    min-height: 34px;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sidebar-navigation {
+    display: flex;
+  }
+
+  .sidebar-footer {
+    margin: 0;
+  }
+
+  .calendar-sidebar.is-collapsed .sidebar-languages {
+    flex-direction: row;
+  }
+
+  .sidebar-footer .sidebar-collapse,
+  .sidebar-item .sidebar-label,
+  .sidebar-heading .sidebar-bell {
+    display: none;
+  }
+}

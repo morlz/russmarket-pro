@@ -1,0 +1,75 @@
+<script setup lang="ts">
+import type { CalendarMode } from '../domain/calendar'
+import type { CalendarMessages } from '../locales/en'
+import CalendarIcon from './CalendarIcon.vue'
+
+defineProps<{
+  text: CalendarMessages
+  mode: CalendarMode
+  period: string
+  locked: boolean
+}>()
+
+defineEmits<{
+  mode: [value: CalendarMode]
+  previous: []
+  next: []
+  today: []
+}>()
+
+const search = defineModel<string>('search', { required: true })
+</script>
+
+<template>
+  <div class="schedule-toolbar">
+    <label class="schedule-search">
+      <CalendarIcon name="search" />
+      <input v-model="search" type="search" :placeholder="text.search" :aria-label="text.search" />
+      <button v-if="search" type="button" :aria-label="text.clearSearch" @click="search = ''">
+        <CalendarIcon name="close" />
+      </button>
+    </label>
+
+    <div class="schedule-period-mode" role="group" :aria-label="text.schedule">
+      <button type="button" :aria-pressed="mode === 'month'" :disabled="locked" @click="$emit('mode', 'month')">
+        {{ text.month }}
+      </button>
+      <button type="button" :aria-pressed="mode === 'week'" :disabled="locked" @click="$emit('mode', 'week')">
+        {{ text.week }}
+      </button>
+    </div>
+
+    <div class="schedule-period-nav">
+      <button
+        class="schedule-icon-button"
+        type="button"
+        :aria-label="text.previous"
+        :title="text.previous"
+        :disabled="locked"
+        @click="$emit('previous')"
+      >
+        <CalendarIcon name="previous" />
+      </button>
+      <button
+        class="period-caption"
+        type="button"
+        :title="text.today"
+        :aria-label="period + ', ' + text.today"
+        :disabled="locked"
+        @click="$emit('today')"
+      >
+        {{ period }}
+      </button>
+      <button
+        class="schedule-icon-button"
+        type="button"
+        :aria-label="text.next"
+        :title="text.next"
+        :disabled="locked"
+        @click="$emit('next')"
+      >
+        <CalendarIcon name="next" />
+      </button>
+    </div>
+  </div>
+</template>

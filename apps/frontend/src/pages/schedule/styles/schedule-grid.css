@@ -1,0 +1,216 @@
+.calendar-card {
+  display: flex;
+  height: clamp(500px, calc(100dvh - 205px), 740px);
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--schedule-surface);
+}
+
+.calendar-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  color: var(--schedule-muted);
+  text-align: center;
+}
+
+.calendar-no-results {
+  padding: 4px 12px;
+  margin: 0;
+  color: var(--schedule-muted);
+}
+
+.calendar-scroll {
+  --employee-width: 220px;
+  --calendar-header-height: 48px;
+  --coverage-height: 49px;
+
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  contain: paint;
+  overscroll-behavior-x: contain;
+  scroll-padding: var(--calendar-header-height) 0 var(--coverage-height) var(--employee-width);
+  scrollbar-width: none;
+}
+
+.calendar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.shift-grid {
+  --month-day-width: 64px;
+
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.shift-grid-week {
+  min-width: calc(var(--employee-width) + 7 * 90px);
+}
+
+.shift-grid-month {
+  width: max(100%, calc(var(--employee-width) + var(--calendar-days) * var(--month-day-width)));
+}
+
+.shift-grid .employee-column {
+  width: var(--employee-width);
+}
+
+.shift-grid-month .day-column {
+  width: var(--month-day-width);
+}
+
+.shift-grid :is(th, td) {
+  padding: 0;
+  font-weight: 400;
+}
+
+.shift-grid .sticky-employee {
+  position: sticky;
+  z-index: 2;
+  left: 0;
+  background: var(--schedule-surface);
+  text-align: left;
+}
+
+.shift-grid thead th {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  height: var(--calendar-header-height);
+  border-bottom: 1px solid var(--schedule-divider);
+  background: var(--schedule-surface);
+  color: var(--schedule-muted);
+}
+
+.shift-grid :is(thead, tfoot) .sticky-employee {
+  z-index: 5;
+  padding-left: 12px;
+}
+
+.calendar-day {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.calendar-day:hover:not(:disabled) {
+  background: var(--schedule-shell);
+  color: var(--schedule-ink);
+}
+
+.shift-grid-month .calendar-day {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+}
+
+.shift-grid tbody tr > * {
+  height: 72px;
+}
+
+.shift-grid tbody tr:nth-child(even) > * {
+  background: #f8f9fb;
+}
+
+.calendar-employee {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 8px;
+}
+
+.employee-portrait {
+  display: block;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.employee-initials {
+  display: grid;
+  place-items: center;
+  background: var(--schedule-blue-soft);
+  color: var(--schedule-blue-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.employee-detail {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.employee-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.employee-role {
+  color: var(--schedule-muted);
+  font-size: 12px;
+}
+
+.shift-grid tfoot :is(th, td) {
+  position: sticky;
+  z-index: 4;
+  bottom: 0;
+  height: var(--coverage-height);
+  border-top: 1px solid #eeeef1;
+  text-align: center;
+}
+
+.shift-grid tfoot th {
+  color: var(--schedule-muted);
+}
+
+.shift-grid tfoot td {
+  background: #fbe5e5;
+  color: #c92020;
+}
+
+.shift-grid tfoot td.covered {
+  background: var(--schedule-blue-soft);
+  color: var(--schedule-blue-text);
+}
+
+@media (max-width: 600px) {
+  .calendar-card {
+    height: 520px;
+    gap: 12px;
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .calendar-scroll {
+    --employee-width: 156px;
+  }
+
+  .employee-name,
+  .calendar-day {
+    font-size: 13px;
+  }
+}

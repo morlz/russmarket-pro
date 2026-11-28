@@ -1,0 +1,6 @@
+mutation PublishSchedule($input: PublishScheduleInput!) {
+  publishSchedule(input: $input) {
+    revision
+    publishedAt
+  }
+}

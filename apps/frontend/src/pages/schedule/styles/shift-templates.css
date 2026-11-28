@@ -1,0 +1,211 @@
+.shift-template-panel {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--schedule-surface);
+}
+
+.shift-template-panel h2 {
+  margin: 2px 0 10px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.template-cards {
+  display: grid;
+  gap: 4px;
+}
+
+.template-option {
+  --template-edge: #bbc9f7;
+
+  position: relative;
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 37px 8px 14px;
+  border: 0;
+  border-left: 3px solid var(--template-edge);
+  border-radius: 9px;
+  background: var(--schedule-shell);
+  text-align: left;
+}
+
+.template-option[data-template='day'],
+.template-picker-option[data-template='day'] {
+  --template-edge: #c8adff;
+}
+
+.template-option[data-template='evening'],
+.template-picker-option[data-template='evening'] {
+  --template-edge: #b2eeeb;
+}
+
+.template-option:hover,
+.template-picker-option:hover:not(:disabled) {
+  background: #ebeffc;
+}
+
+.template-option[draggable='true'] {
+  cursor: grab;
+}
+
+.template-option[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.template-name {
+  font-weight: 600;
+}
+
+.template-hours {
+  white-space: nowrap;
+}
+
+.template-shortcut {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  min-width: 22px;
+  min-height: 20px;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--schedule-surface);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.custom-shift {
+  margin-top: 29px;
+}
+
+.custom-shift-times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.custom-shift-times label {
+  display: grid;
+  gap: 4px;
+  color: var(--schedule-muted);
+  font-size: 12px;
+}
+
+.custom-shift-times input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 8px 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--schedule-shell);
+  color: var(--schedule-muted);
+  font-size: 16px;
+}
+
+.custom-shift-times input::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+}
+
+.custom-shift-times input[aria-invalid='true'] {
+  outline: 1px solid #c72929;
+}
+
+.custom-error {
+  margin: 8px 0 0;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.schedule-shell .assign-custom {
+  width: 100%;
+  padding-inline: 8px;
+  margin-top: 8px;
+}
+
+.assign-custom .calendar-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.template-picker-layer {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+}
+
+.template-picker {
+  position: absolute;
+  display: grid;
+  width: min(280px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  gap: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid var(--schedule-divider);
+  border-radius: 12px;
+  background: var(--schedule-surface);
+  box-shadow: 0 10px 30px #20203128;
+}
+
+.template-picker-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 0 4px 6px;
+}
+
+.template-picker-header h2 {
+  margin: 4px 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.template-picker-header p {
+  margin: 0;
+  color: var(--schedule-muted);
+  font-size: 13px;
+}
+
+.template-picker-option,
+.template-picker-action {
+  --template-edge: #bbc9f7;
+
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+}
+
+.template-picker-option {
+  border-left: 3px solid var(--template-edge);
+  background: var(--schedule-shell);
+}
+
+.template-picker-option span:last-child {
+  color: var(--schedule-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.template-picker-option:disabled {
+  opacity: 0.6;
+}
+
+.template-picker-action:hover {
+  background: var(--schedule-shell);
+}
