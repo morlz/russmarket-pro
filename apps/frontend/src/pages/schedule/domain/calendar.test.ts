@@ -7,6 +7,7 @@ import {
   coverageByDay,
   displayedAssignments,
   quickTargets,
+  reconcileDraft,
   rectangle,
   sampleShiftChanges
 } from './draft.ts'
@@ -34,9 +35,14 @@ await test('month arithmetic includes leap day and avoids rollover from the 31st
   assert.equal(isCalendarDate('2026-02-29'), false)
   assert.equal(isCalendarDate('2028-02-29'), true)
   assert.equal(isCalendarDate('0000-01-01'), false)
+  assert.equal(calendarRange('0001-01-01', 'week').from, '0001-01-01')
+  assert.equal(movePeriod('0001-01-01', 'week', -1), '0001-01-01')
+  assert.equal(movePeriod('0001-01-15', 'month', -1), '0001-01-15')
   assert.equal(calendarRange('9999-12-31', 'week').to, '9999-12-31')
+  assert.equal(calendarRange('9999-12-31', 'week').days.length, 5)
   assert.equal(movePeriod('9999-12-26', 'week', 1), '9999-12-27')
   assert.equal(movePeriod('9999-12-27', 'week', 1), '9999-12-27')
+  assert.equal(movePeriod('9999-12-15', 'month', 1), '9999-12-15')
 })
 
 await test('time helpers validate exact local values and calculate overnight hours', () => {
@@ -93,6 +99,22 @@ await test('a batch over the pending limit is rejected without mutating the prev
   assert.ok(replacement)
   assert.equal(replacement.size, 500)
   assert.equal(replacement.get(cellKey(second))?.shift, evening)
+})
+
+await test('reconciliation removes only exact saved matches in the refreshed period', () => {
+  const changedTemplate = { ...morning, templateId: null }
+  const pending: Draft = new Map([
+    [cellKey(first), { address: first, shift: null }],
+    [cellKey(second), { address: second, shift: changedTemplate }],
+    [cellKey(otherPeriod), { address: otherPeriod, shift: null }]
+  ])
+  const saved = new Map([[cellKey(second), morning]])
+  const reconciled = reconcileDraft(pending, saved, [first.date])
+
+  assert.equal(pending.size, 3)
+  assert.equal(reconciled.has(cellKey(first)), false)
+  assert.deepEqual(reconciled.get(cellKey(second)), pending.get(cellKey(second)))
+  assert.deepEqual(reconciled.get(cellKey(otherPeriod)), pending.get(cellKey(otherPeriod)))
 })
 
 await test('date assignment prefers selected staff and fills only empty visible cells otherwise', () => {

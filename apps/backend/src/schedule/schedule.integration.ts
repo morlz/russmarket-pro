@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from '../app.module.js'
+import { PrismaService } from '../prisma/prisma.service.js'
+import { defaultScheduleId } from './schedule-workspace.js'
 
 const readSchedule = `
   query ReadSchedule($from: String!, $to: String!) {
@@ -69,6 +71,13 @@ async function callGraphQL(
   return data
 }
 
+async function assertReadiness(endpoint: URL, ready: boolean): Promise<void> {
+  const health = await fetch(new URL('/healthz', endpoint), { signal: AbortSignal.timeout(8000) })
+  assert.equal(health.status, ready ? 200 : 503)
+  const status = await callGraphQL(endpoint, '{ workspaceReady }', {})
+  assert.deepEqual(status['data'], { workspaceReady: ready })
+}
+
 await test('GraphQL reads seeded data, saves batches atomically, and publishes a saved revision', async () => {
   const testDatabaseUrl = process.env['SCHEDULE_TEST_DATABASE_URL']
   assert(testDatabaseUrl, 'Set SCHEDULE_TEST_DATABASE_URL to a freshly migrated disposable PostgreSQL database.')
@@ -89,6 +98,18 @@ await test('GraphQL reads seeded data, saves batches atomically, and publishes a
     const initial = resultData(await read(), 'schedule')
     assert.equal(initial['revision'], 0, 'Use a fresh disposable database.')
     assert.deepEqual(initial['shifts'], [])
+    await assertReadiness(endpoint, true)
+
+    const prisma = app.get(PrismaService)
+    const movedWorkspaceId = 'readiness-check'
+    await prisma.schedule.update({ where: { id: defaultScheduleId }, data: { id: movedWorkspaceId } })
+    try {
+      await assertReadiness(endpoint, false)
+    } finally {
+      await prisma.schedule.update({ where: { id: movedWorkspaceId }, data: { id: defaultScheduleId } })
+    }
+    await assertReadiness(endpoint, true)
+
     assert.deepEqual(
       initial['employees'],
       ['alina', 'timur', 'viktoria', 'artem', 'polina', 'kirill', 'darya', 'egor'].map((id) => ({
@@ -196,6 +217,33 @@ await test('GraphQL reads seeded data, saves batches atomically, and publishes a
       { employeeId: 'egor', date: '2028-03-02', startMinute: 900, endMinute: 1395, templateId: null }
     ])
     assertErrorCode(await publish(2), 'SCHEDULE_CONFLICT')
+
+    const contestedChange = { ...templateChange, date: '2028-12-31' }
+    const [contestedSave, contestedPublish] = await Promise.all([save(7, [contestedChange]), publish(7)])
+    const saveWon = contestedSave['errors'] === undefined
+    assertErrorCode(saveWon ? contestedPublish : contestedSave, 'SCHEDULE_CONFLICT')
+    const winningRevision = saveWon
+      ? resultData(contestedSave, 'saveSchedule')
+      : resultData(contestedPublish, 'publishSchedule')
+    assert.equal(winningRevision['revision'], 8)
+    assert.equal(typeof winningRevision['publishedAt'] === 'string', !saveWon)
+    const contestedSchedule = resultData(await read(contestedChange.date, contestedChange.date), 'schedule')
+    assert.equal(contestedSchedule['revision'], 8)
+    assert.equal(contestedSchedule['publishedAt'], winningRevision['publishedAt'])
+    assert.deepEqual(
+      contestedSchedule['shifts'],
+      saveWon
+        ? [
+            {
+              employeeId: contestedChange.employeeId,
+              date: contestedChange.date,
+              templateId: contestedChange.templateId,
+              startMinute: 600,
+              endMinute: 1080
+            }
+          ]
+        : []
+    )
   } finally {
     await app.close()
   }

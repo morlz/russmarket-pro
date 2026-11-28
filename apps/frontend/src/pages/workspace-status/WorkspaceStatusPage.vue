@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onScopeDispose, ref, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import { WorkspaceReadinessDocument } from '../../graphql/__generated__/graphql'
 import { apolloClient } from '../../graphql/client'
@@ -8,32 +8,54 @@ import { useScheduleLocale } from '../schedule/locales/useScheduleLocale'
 const { text } = useScheduleLocale()
 const loading = ref(true)
 const ready = ref(false)
+const status = useTemplateRef<HTMLParagraphElement>('status')
+const message = computed(() =>
+  loading.value ? text.value.statusChecking : ready.value ? text.value.statusConnected : text.value.statusFailed
+)
+let request: AbortController | null = null
 
 async function load(): Promise<void> {
+  request?.abort()
+  const controller = new AbortController()
+  request = controller
   loading.value = true
 
   try {
-    const { data } = await apolloClient.query({ query: WorkspaceReadinessDocument, fetchPolicy: 'network-only' })
-    ready.value = data?.workspaceReady === true
+    const { data } = await apolloClient.query({
+      query: WorkspaceReadinessDocument,
+      fetchPolicy: 'no-cache',
+      context: { fetchOptions: { signal: controller.signal }, queryDeduplication: false }
+    })
+    if (request === controller) ready.value = data?.workspaceReady === true
   } catch {
-    ready.value = false
+    if (request === controller) ready.value = false
   } finally {
-    loading.value = false
+    if (request === controller) {
+      request = null
+      loading.value = false
+    }
   }
 }
 
+function retry(): void {
+  status.value?.focus()
+  void load()
+}
+
 onMounted(load)
+onScopeDispose(() => {
+  request?.abort()
+  request = null
+})
 </script>
 
 <template>
   <main class="workspace-status">
     <h1>Russmarket Pro</h1>
-    <p v-if="loading" role="status">{{ text.statusChecking }}</p>
-    <p v-else-if="ready" role="status">{{ text.statusConnected }}</p>
-    <p v-else role="alert">{{ text.statusFailed }}</p>
+    <p ref="status" :role="loading || ready ? 'status' : 'alert'" tabindex="-1">{{ message }}</p>
     <div class="workspace-status-actions">
       <RouterLink :to="{ name: 'schedule' }">{{ text.schedules }}</RouterLink>
-      <button v-if="!loading && !ready" type="button" @click="load">{{ text.retry }}</button>
+      <button v-if="!loading && !ready" type="button" @click="retry">{{ text.retry }}</button>
     </div>
   </main>
 </template>

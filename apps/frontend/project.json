@@ -20,7 +20,7 @@
       "dependsOn": ["^generate"]
     },
     "test": {
-      "command": "node --test apps/frontend/src/pages/schedule/domain/calendar.test.ts apps/frontend/src/pages/schedule/domain/shift-editor.test.ts"
+      "command": "node --test apps/frontend/src/pages/schedule/domain/calendar.test.ts apps/frontend/src/pages/schedule/domain/shift-editor.test.ts apps/frontend/src/pages/schedule/useScheduleDraft.test.ts"
     },
     "dev": {
       "command": "pnpm --filter @russmarket/frontend exec vite",

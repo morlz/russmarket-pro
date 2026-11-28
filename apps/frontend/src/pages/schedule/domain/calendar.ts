@@ -7,6 +7,10 @@ export interface CalendarRange {
   days: readonly string[]
 }
 
+export function sameCalendarRange(first: CalendarRange, second: CalendarRange): boolean {
+  return first.from === second.from && first.to === second.to
+}
+
 const datePattern = /^\d{4}-\d\d-\d\d$/
 const lastCalendarDay = new Date('9999-12-31T00:00:00.000Z')
 

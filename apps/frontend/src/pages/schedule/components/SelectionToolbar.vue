@@ -8,6 +8,7 @@ defineProps<{
   employees: number
   days: number
   locked: boolean
+  moving: boolean
 }>()
 
 function requestTemplate(event: MouseEvent): void {
@@ -37,7 +38,7 @@ const emit = defineEmits<{
         <CalendarIcon name="clear" />
         <span>{{ text.clear }}</span>
       </button>
-      <button type="button" @click="$emit('deselect')">
+      <button type="button" :disabled="moving" @click="$emit('deselect')">
         <CalendarIcon name="close" />
         <span>{{ text.deselect }}</span>
       </button>

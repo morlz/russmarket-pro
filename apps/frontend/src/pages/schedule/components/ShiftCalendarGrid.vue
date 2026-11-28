@@ -158,7 +158,7 @@ function startDrag(event: DragEvent, address: CellAddress): void {
 }
 
 function canDrop(address: CellAddress): boolean {
-  if (props.locked || !props.dragKind) return false
+  if (props.locked || props.moving || !props.dragKind) return false
   return props.dragKind === 'template' || !props.assignments.has(cellKey(address))
 }
 
@@ -215,7 +215,7 @@ function drop(event: DragEvent, address: CellAddress): void {
               class="calendar-day"
               type="button"
               :data-date="day.key"
-              :disabled="locked"
+              :disabled="locked || moving"
               :aria-label="day.full"
               :title="day.full"
               aria-haspopup="dialog"

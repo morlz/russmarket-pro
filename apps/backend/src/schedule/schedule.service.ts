@@ -13,8 +13,9 @@ import {
 import { applyScheduleChanges } from './schedule-changes.js'
 import { invalidScheduleInput, scheduleConflict } from './schedule-error.js'
 import { parseChanges, parseRange, validateRevision } from './schedule-input.js'
+import { defaultScheduleId } from './schedule-workspace.js'
 
-const defaultSchedule = { id: 'default' }
+const defaultSchedule = { id: defaultScheduleId }
 
 type StoredRevision = Pick<Schedule, 'revision' | 'publishedAt'>
 

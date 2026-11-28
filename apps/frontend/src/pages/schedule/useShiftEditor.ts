@@ -32,6 +32,7 @@ export function useShiftEditor(
   const picker = shallowRef<Picker | null>(null)
   const dragSource = shallowRef<DragSource | null>(null)
   const moveSource = shallowRef<CellAddress | null>(null)
+  const editingLocked = computed(() => locked.value || moveSource.value !== null)
   const dragKind = computed(() => dragSource.value?.kind ?? null)
   const pickerEmployeeCount = computed(() => new Set(picker.value?.targets.map(({ employeeId }) => employeeId)).size)
 
@@ -51,6 +52,7 @@ export function useShiftEditor(
   }
 
   function select(address: CellAddress, extend: boolean): void {
+    if (editingLocked.value) return
     selection.select(address, extend)
     if (extend || selection.selected.value.size !== 1) return
 
@@ -59,11 +61,17 @@ export function useShiftEditor(
     if (shift) useTimes(shift)
   }
 
+  function extend(from: CellAddress, to: CellAddress): void {
+    if (!editingLocked.value) selection.extend(from, to)
+  }
+
   function openSelection(anchor: PickerAnchor): void {
+    if (editingLocked.value) return
     picker.value = { anchor, targets: [...selection.selected.value.values()], day: null, cell: null, shift: null }
   }
 
   function openCell(cell: CellAddress, anchor: PickerAnchor): void {
+    if (editingLocked.value) return
     if (!selection.selected.value.has(cellKey(cell))) selection.setSingle(cell)
 
     const shift = assignments.value.get(cellKey(cell)) ?? null
@@ -71,19 +79,22 @@ export function useShiftEditor(
   }
 
   function openDay(day: string, anchor: PickerAnchor): void {
+    if (editingLocked.value) return
     const targets = quickTargets(day, employees.value, selection.selected.value.values(), assignments.value)
     picker.value = { anchor, targets, day, cell: null, shift: null }
   }
 
   function closePicker(restoreFocus = true): void {
-    const anchor = picker.value?.anchor
+    const current = picker.value
     picker.value = null
 
-    if (restoreFocus && anchor?.isConnected) anchor.focus()
+    if (!restoreFocus || !current) return
+    if (current.cell) focusCell(current.cell)
+    else if (current.anchor.isConnected) current.anchor.focus()
   }
 
   function apply(targets: Iterable<CellAddress>, shift: ShiftValue | null): void {
-    if (locked.value) return
+    if (editingLocked.value) return
 
     const changes = Array.from(targets, (address) => ({ address, shift }))
     const first = changes[0]
@@ -106,7 +117,7 @@ export function useShiftEditor(
   }
 
   function applyCustom(): void {
-    if (!selection.selected.value.size) return
+    if (editingLocked.value || !selection.selected.value.size) return
 
     const startMinute = parseTime(start.value)
     const endMinute = parseTime(end.value)
@@ -120,6 +131,7 @@ export function useShiftEditor(
   }
 
   function editPicked(): boolean {
+    if (editingLocked.value) return false
     const current = picker.value
     const cell = current?.cell
 
@@ -141,6 +153,7 @@ export function useShiftEditor(
   }
 
   function deselect(): void {
+    if (moveSource.value) return
     const focused = selection.selected.value.values().next().value
     selection.clear()
 
@@ -148,6 +161,7 @@ export function useShiftEditor(
   }
 
   function beginMove(): void {
+    if (editingLocked.value) return
     const current = picker.value
     const cell = current?.cell
     if (!current?.shift || !cell) return
@@ -179,15 +193,17 @@ export function useShiftEditor(
   }
 
   function cancelMove(): void {
+    const source = moveSource.value
     moveSource.value = null
+    if (source) focusCell(source)
   }
 
   function dragTemplate(template: ShiftTemplate): void {
-    dragSource.value = { kind: 'template', template }
+    if (!editingLocked.value) dragSource.value = { kind: 'template', template }
   }
 
   function dragShift(cell: CellAddress): void {
-    dragSource.value = { kind: 'shift', cell }
+    if (!editingLocked.value) dragSource.value = { kind: 'shift', cell }
   }
 
   function stopDrag(): void {
@@ -198,7 +214,7 @@ export function useShiftEditor(
     const source = dragSource.value
     stopDrag()
 
-    if (!source) return
+    if (!source || editingLocked.value) return
     if (source.kind === 'template') apply([cell], templateShift(source.template))
     else move(source.cell, cell)
   }
@@ -206,11 +222,13 @@ export function useShiftEditor(
   return {
     ...selection,
     select,
+    extend,
     start,
     end,
     invalidTime,
     picker,
     moveSource,
+    editingLocked,
     dragKind,
     pickerEmployeeCount,
     deselect,

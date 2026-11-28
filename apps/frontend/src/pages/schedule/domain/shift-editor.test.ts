@@ -144,3 +144,41 @@ await test('deselect, toolbar clear, and template shortcut restore focus to a su
   assert.deepEqual(focus, [first, second, firstNextDay])
   assert.equal(editor.selected.value.size, 0)
 })
+
+await test('move mode blocks conflicting edits and leaves an invalid destination untouched', (context) => {
+  const { editor, writes, focus } = createEditor(context)
+  editor.openCell(second, anchor)
+  editor.beginMove()
+  editor.clearSelection()
+  editor.applyTemplate(template)
+  editor.openDay(first.date, anchor)
+  editor.finishMove(second)
+
+  assert.deepEqual(writes, [])
+  assert.equal(editor.picker.value, null)
+  assert.deepEqual(editor.moveSource.value, second)
+  assert.ok(editor.editingLocked.value)
+
+  editor.finishMove(first)
+  assert.deepEqual(writes, [
+    [
+      { address: second, shift: null },
+      { address: first, shift: secondShift }
+    ]
+  ])
+  assert.equal(editor.moveSource.value, null)
+  assert.deepEqual(focus, [second, first])
+})
+
+await test('closing a cell picker or cancelling a move restores the navigable grid cell', (context) => {
+  const { editor, writes, focus } = createEditor(context)
+  editor.openCell(second, anchor)
+  editor.closePicker()
+  editor.openCell(second, anchor)
+  editor.beginMove()
+  editor.cancelMove()
+
+  assert.equal(editor.moveSource.value, null)
+  assert.deepEqual(writes, [])
+  assert.deepEqual(focus, [second, second, second])
+})

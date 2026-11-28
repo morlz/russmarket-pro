@@ -58,25 +58,35 @@ export function displayedAssignments(saved: Assignments, draft: Draft, days: rea
   return displayed
 }
 
+function matchesSaved(saved: ShiftValue | undefined, shift: ShiftValue | null): boolean {
+  return (
+    saved?.startMinute === shift?.startMinute &&
+    saved?.endMinute === shift?.endMinute &&
+    saved?.templateId === shift?.templateId
+  )
+}
+
 export function applyDraft(draft: Draft, saved: Assignments, changes: readonly CellChange[]): Draft | null {
   const next = new Map(draft)
 
   for (const change of changes) {
     const key = cellKey(change.address)
-    const original = saved.get(key) ?? null
-
-    if (
-      original?.startMinute === change.shift?.startMinute &&
-      original?.endMinute === change.shift?.endMinute &&
-      original?.templateId === change.shift?.templateId
-    ) {
-      next.delete(key)
-    } else {
-      next.set(key, change)
-    }
+    if (matchesSaved(saved.get(key), change.shift)) next.delete(key)
+    else next.set(key, change)
   }
 
   return next.size <= maxPendingCells ? next : null
+}
+
+export function reconcileDraft(draft: Draft, saved: Assignments, days: readonly string[]): Draft {
+  const visibleDates = new Set(days)
+  const next = new Map(draft)
+
+  for (const [key, change] of draft) {
+    if (visibleDates.has(change.address.date) && matchesSaved(saved.get(key), change.shift)) next.delete(key)
+  }
+
+  return next.size === draft.size ? draft : next
 }
 
 export function sampleShiftChanges(

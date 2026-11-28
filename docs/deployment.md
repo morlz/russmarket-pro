@@ -39,7 +39,7 @@ pnpm smoke
 docker compose ps --all
 ```
 
-The migration service waits for PostgreSQL and must exit successfully before the API starts. API readiness runs a Prisma query against PostgreSQL. NGINX passes its own health check once that API is reachable. Use `docker compose down` to stop the stack and retain the database volume.
+The migration service waits for PostgreSQL and must exit successfully before the API starts. API readiness checks the migrated default schedule and reads the roster, template, and shift tables through Prisma. NGINX passes its own health check once that check succeeds. Use `docker compose down` to stop the stack and retain the database volume.
 
 ## Deploy on a Docker host
 

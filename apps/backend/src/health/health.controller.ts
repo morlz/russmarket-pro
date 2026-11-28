@@ -8,7 +8,7 @@ export class HealthController {
   @Get()
   async readiness(): Promise<{ ready: true }> {
     if (!(await this.health.isReady())) {
-      throw new ServiceUnavailableException('PostgreSQL is unavailable')
+      throw new ServiceUnavailableException('Scheduling workspace is unavailable')
     }
 
     return { ready: true }

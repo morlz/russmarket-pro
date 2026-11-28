@@ -23,3 +23,10 @@ The [product specification](shift-scheduling.md) defines the behavior and Figma 
 1. Add a bilingual footer to the scheduler with sample fill and the GitHub repository. Generate shifts from existing templates for the displayed period and full roster. Preserve saved assignments and pending edits, including clears. Use the existing draft and Save flow.
 2. Keep the selected date and calendar mode in the URL so they survive reload. Give the status page consistent base styles across entry points and route unrecognized page URLs to the scheduler.
 3. Exercise both pages on the hosted demo and the complete scheduling workflow against an isolated PostgreSQL workspace. Verify desktop and narrow layouts, both locales, the footer, draft limits, recovery paths, and Save and Publish. Review the changes, merge into `dev`, and verify the same release on Rig12.
+
+## Scheduling edge cases
+
+1. Limit reads to the interval shown by the calendar. Defer period reads during Save or Publish and discard superseded reads. Reconcile authoritative revisions while retaining pending edits that still differ. Set a request deadline and allow retry without discarding the draft.
+2. Guard unsaved changes on browser reload and navigation. Disable movement beyond supported dates. Keep keyboard moves exclusive and cancellable. Restore focus after clearing search, closing pickers, or cancelling a move. Limit numeric shortcuts to the editor.
+3. Check that the migrated scheduling workspace exists before declaring readiness. Keep the current GraphQL and PostgreSQL contracts. Exercise the mixed Save and Publish race in the integration suite.
+4. Verify delayed responses, failure recovery, date boundaries, focus and layout, draft capacity, and sample fill. Run the full checks and browser tests against an isolated Compose workspace, then verify the live update with read-only requests.

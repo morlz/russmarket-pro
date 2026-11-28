@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue'
 import type { CalendarMode } from '../domain/calendar'
 import type { CalendarMessages } from '../locales/en'
 import CalendarIcon from './CalendarIcon.vue'
@@ -8,6 +9,8 @@ defineProps<{
   mode: CalendarMode
   period: string
   locked: boolean
+  canGoPrevious: boolean
+  canGoNext: boolean
 }>()
 
 defineEmits<{
@@ -18,17 +21,23 @@ defineEmits<{
 }>()
 
 const search = defineModel<string>('search', { required: true })
+const searchField = useTemplateRef<HTMLInputElement>('searchField')
+
+function clearSearch(): void {
+  search.value = ''
+  searchField.value?.focus()
+}
 </script>
 
 <template>
   <div class="schedule-toolbar">
-    <label class="schedule-search">
+    <div class="schedule-search">
       <CalendarIcon name="search" />
-      <input v-model="search" type="search" :placeholder="text.search" :aria-label="text.search" />
-      <button v-if="search" type="button" :aria-label="text.clearSearch" @click="search = ''">
+      <input ref="searchField" v-model="search" type="search" :placeholder="text.search" :aria-label="text.search" />
+      <button v-if="search" type="button" :aria-label="text.clearSearch" @click="clearSearch">
         <CalendarIcon name="close" />
       </button>
-    </label>
+    </div>
 
     <div class="schedule-period-mode" role="group" :aria-label="text.schedule">
       <button type="button" :aria-pressed="mode === 'month'" :disabled="locked" @click="$emit('mode', 'month')">
@@ -45,7 +54,7 @@ const search = defineModel<string>('search', { required: true })
         type="button"
         :aria-label="text.previous"
         :title="text.previous"
-        :disabled="locked"
+        :disabled="locked || !canGoPrevious"
         @click="$emit('previous')"
       >
         <CalendarIcon name="previous" />
@@ -65,7 +74,7 @@ const search = defineModel<string>('search', { required: true })
         type="button"
         :aria-label="text.next"
         :title="text.next"
-        :disabled="locked"
+        :disabled="locked || !canGoNext"
         @click="$emit('next')"
       >
         <CalendarIcon name="next" />

@@ -52,6 +52,14 @@ Use the Figma component samples for search, badge, button, employee row, calenda
 - `saveSchedule` takes an expected revision and a batch of cell changes, with an explicit delete or upsert for each cell. Validate dates, employee IDs, templates, time boundaries, and duplicate keys before writing. Apply changes and the revision update in one database transaction. Translate expected validation and revision failures into stable error codes for the editor.
 - `publishSchedule` takes the expected saved revision, marks that schedule published, and returns its new revision and publication metadata. Record only the current saved state. Maintain a local draft overlay in Vue until Save succeeds.
 
+## Boundary and recovery rules
+
+- Allow calendar dates from `0001-01-01` through `9999-12-31`. Disable directions with no reachable period. Reveal a different anchor within the same displayed period without clearing the loaded grid or fetching the same date interval again.
+- Keep a move active until the user chooses an empty destination or cancels it. Disable competing edits and writes during a move. Restore cell focus when cancelling or closing a cell picker, and restore search focus when clearing the filter. Numeric template shortcuts apply within the calendar editor.
+- Use the browser's unsaved-changes prompt for reload or document navigation while editing or waiting for a write. Keep the displayed interval consistent with its saved snapshot. Queue new-period reads during a write and disregard superseded reads.
+- Bound GraphQL requests to 15 seconds. If a write cannot be confirmed, retain edits until the server confirms them. A conflict requires a refresh before editing or writing again. Drop an override only when the freshly read value matches it, including cleared cells. Keep changes for dates outside the refreshed range.
+- Report the workspace as ready when the migrated default schedule exists and the roster, template, and shift tables are readable. The status page cancels obsolete checks on navigation and can retry after a failure. Retry keeps focus on the status message.
+
 ## Quality and release acceptance
 
 - Compare desktop screenshots against the reference for empty week, selected cells, mixed shifts, custom shift entry and result, and month mode. Check both locales and narrower widths, with keyboard focus visible and the calendar operable without a mouse.

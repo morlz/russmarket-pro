@@ -1,16 +1,17 @@
-import { CombinedGraphQLErrors } from '@apollo/client'
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import type { ComputedRef } from 'vue'
-import {
-  PublishScheduleDocument,
-  ReadScheduleDocument,
-  SaveScheduleDocument
-} from '../../graphql/__generated__/graphql'
-import type { ShiftChangeInput } from '../../graphql/__generated__/graphql'
-import { apolloClient } from '../../graphql/client'
+import { sameCalendarRange } from './domain/calendar.ts'
 import type { CalendarRange } from './domain/calendar'
-import { applyDraft, cellKey, displayedAssignments, sampleShiftChanges, savedAssignments } from './domain/draft'
+import {
+  applyDraft,
+  cellKey,
+  displayedAssignments,
+  reconcileDraft,
+  sampleShiftChanges,
+  savedAssignments
+} from './domain/draft.ts'
 import type { CellChange, Draft, Schedule } from './domain/draft'
+import type { SavedRevision, ScheduleTransport } from './graphql/schedule-transport'
 
 type WriteAction = 'save' | 'publish'
 type Feedback =
@@ -22,40 +23,31 @@ type Feedback =
   | 'sampleFilled'
   | 'sampleFull'
 
-interface SavedRevision {
-  revision: number
-  publishedAt: string | null
+interface LoadedSchedule {
+  range: CalendarRange
+  schedule: Schedule
 }
 
-function toInput(change: CellChange): ShiftChangeInput {
-  const { address, shift } = change
-
-  if (!shift) return { ...address, action: 'CLEAR' }
-
-  return shift.templateId
-    ? { ...address, action: 'UPSERT', templateId: shift.templateId }
-    : {
-        ...address,
-        action: 'UPSERT',
-        startMinute: shift.startMinute,
-        endMinute: shift.endMinute
-      }
-}
-
-export function useScheduleDraft(range: ComputedRef<CalendarRange>) {
-  const snapshot = shallowRef<Schedule | null>(null)
+export function useScheduleDraft(range: ComputedRef<CalendarRange>, transport: ScheduleTransport) {
+  const loaded = shallowRef<LoadedSchedule | null>(null)
   const version = shallowRef<SavedRevision | null>(null)
   const draft = shallowRef<Draft>(new Map())
-  const loading = ref(true)
+  const reading = ref(false)
   const loadFailed = ref(false)
   const writing = ref<WriteAction | null>(null)
   const conflicted = ref(false)
   const feedback = ref<Feedback | null>(null)
-  let request = 0
+  let readController: AbortController | null = null
+
+  const snapshot = computed(() => {
+    const current = loaded.value
+    return current && sameCalendarRange(current.range, range.value) ? current.schedule : null
+  })
 
   const dirty = computed(() => draft.value.size > 0)
   const baseline = computed(() => savedAssignments(snapshot.value?.shifts ?? []))
   const assignments = computed(() => displayedAssignments(baseline.value, draft.value, range.value.days))
+  const loading = computed(() => reading.value || (writing.value !== null && snapshot.value === null))
   const busy = computed(() => loading.value || writing.value !== null)
   const canWrite = computed(() => snapshot.value !== null && !busy.value && !conflicted.value && !loadFailed.value)
   const canSave = computed(() => canWrite.value && (dirty.value || version.value?.revision === 0))
@@ -72,61 +64,59 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>) {
   )
 
   async function load(reconcile = false): Promise<void> {
-    const sequence = ++request
-    const { from, to } = range.value
-    loading.value = true
+    if (writing.value) return
+
+    readController?.abort()
+    const controller = new AbortController()
+    const interval = range.value
+    readController = controller
+    reading.value = true
     loadFailed.value = false
 
     try {
-      const { data } = await apolloClient.query({
-        query: ReadScheduleDocument,
-        variables: { from, to },
-        fetchPolicy: 'no-cache'
-      })
-
-      if (sequence !== request) return
-
-      if (!data?.schedule) {
+      const schedule = await transport.read(interval, controller.signal)
+      if (readController !== controller || !sameCalendarRange(interval, range.value)) return
+      if (!schedule) {
         loadFailed.value = true
         return
       }
 
-      snapshot.value = data.schedule
-
-      if (dirty.value && !reconcile && version.value && version.value.revision !== data.schedule.revision) {
+      loaded.value = { range: interval, schedule }
+      if (dirty.value && !reconcile && version.value && version.value.revision !== schedule.revision) {
         conflicted.value = true
         return
       }
 
-      version.value = { revision: data.schedule.revision, publishedAt: data.schedule.publishedAt ?? null }
+      version.value = { revision: schedule.revision, publishedAt: schedule.publishedAt ?? null }
+      if (dirty.value) draft.value = reconcileDraft(draft.value, baseline.value, interval.days)
       conflicted.value = false
-
       if (reconcile) feedback.value = null
     } catch {
-      if (sequence === request) loadFailed.value = true
+      if (readController === controller && sameCalendarRange(interval, range.value)) loadFailed.value = true
     } finally {
-      if (sequence === request) loading.value = false
+      if (readController === controller) {
+        readController = null
+        reading.value = false
+      }
     }
   }
 
   watch(
-    () => [range.value.from, range.value.to],
-    async () => {
-      snapshot.value = null
-      await load()
+    [() => range.value.from, () => range.value.to, writing],
+    ([from, to, action], [previousFrom, previousTo]) => {
+      if (!action && (!snapshot.value || from !== previousFrom || to !== previousTo)) void load()
     },
     { immediate: true }
   )
 
   onScopeDispose(() => {
-    request += 1
+    readController?.abort()
+    readController = null
   })
 
   function update(changes: readonly CellChange[]): boolean {
-    if (!snapshot.value || busy.value || loadFailed.value || !changes.length) return false
-
+    if (!canWrite.value || !changes.length) return false
     const next = applyDraft(draft.value, baseline.value, changes)
-
     if (!next) {
       feedback.value = 'tooManyChanges'
       return false
@@ -153,89 +143,50 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>) {
   }
 
   function acknowledge(revision: SavedRevision): void {
-    const current = snapshot.value
-
+    const current = loaded.value
     if (current) {
-      const dates = new Set(range.value.days)
-      const shifts = new Map(current.shifts.map((shift) => [cellKey(shift), shift]))
-
+      const dates = new Set(current.range.days)
+      const shifts = new Map(current.schedule.shifts.map((shift) => [cellKey(shift), shift]))
       for (const { address, shift } of draft.value.values()) {
         if (!dates.has(address.date)) continue
-
         if (shift) shifts.set(cellKey(address), { ...address, ...shift })
         else shifts.delete(cellKey(address))
       }
-
-      snapshot.value = { ...current, ...revision, shifts: [...shifts.values()] }
+      loaded.value = {
+        range: current.range,
+        schedule: { ...current.schedule, ...revision, shifts: [...shifts.values()] }
+      }
     }
 
     version.value = revision
     draft.value = new Map()
+    conflicted.value = false
   }
 
-  function recordFailure(error: unknown, failure: Feedback): void {
-    if (
-      CombinedGraphQLErrors.is(error) &&
-      error.errors.some(({ extensions }) => extensions?.['code'] === 'SCHEDULE_CONFLICT')
-    ) {
-      conflicted.value = true
-    } else {
-      feedback.value = failure
-    }
-  }
-
-  async function save(): Promise<void> {
-    if (!version.value || !canSave.value) return
+  async function write(action: WriteAction): Promise<void> {
+    if (!version.value || !(action === 'save' ? canSave.value : canPublish.value)) return
 
     const expectedRevision = version.value.revision
-    const changes = [...draft.value.values()].map(toInput)
-    writing.value = 'save'
+    const failed = action === 'save' ? 'saveFailed' : 'publishFailed'
+    writing.value = action
     feedback.value = null
 
     try {
-      const { data } = await apolloClient.mutate({
-        mutation: SaveScheduleDocument,
-        variables: { input: { expectedRevision, changes } },
-        fetchPolicy: 'no-cache'
-      })
+      const result =
+        action === 'save'
+          ? await transport.save(expectedRevision, [...draft.value.values()])
+          : await transport.publish(expectedRevision)
 
-      if (!data?.saveSchedule) {
-        feedback.value = 'saveFailed'
-        return
+      if (result === 'conflict') {
+        conflicted.value = true
+      } else if (!result) {
+        feedback.value = failed
+      } else {
+        acknowledge(result)
+        feedback.value = action === 'save' ? 'savedMessage' : 'publishedMessage'
       }
-
-      acknowledge({ revision: data.saveSchedule.revision, publishedAt: data.saveSchedule.publishedAt ?? null })
-      feedback.value = 'savedMessage'
-    } catch (error) {
-      recordFailure(error, 'saveFailed')
-    } finally {
-      writing.value = null
-    }
-  }
-
-  async function publish(): Promise<void> {
-    if (!version.value || !canPublish.value) return
-
-    const expectedRevision = version.value.revision
-    writing.value = 'publish'
-    feedback.value = null
-
-    try {
-      const { data } = await apolloClient.mutate({
-        mutation: PublishScheduleDocument,
-        variables: { input: { expectedRevision } },
-        fetchPolicy: 'no-cache'
-      })
-
-      if (!data?.publishSchedule) {
-        feedback.value = 'publishFailed'
-        return
-      }
-
-      acknowledge({ revision: data.publishSchedule.revision, publishedAt: data.publishSchedule.publishedAt ?? null })
-      feedback.value = 'publishedMessage'
-    } catch (error) {
-      recordFailure(error, 'publishFailed')
+    } catch {
+      feedback.value = failed
     } finally {
       writing.value = null
     }
@@ -258,7 +209,7 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>) {
     load,
     update,
     fillSample,
-    save,
-    publish
+    save: () => write('save'),
+    publish: () => write('publish')
   }
 }

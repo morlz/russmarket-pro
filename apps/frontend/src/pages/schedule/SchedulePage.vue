@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
-import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import CalendarIcon from './components/CalendarIcon.vue'
 import CalendarSidebar from './components/CalendarSidebar.vue'
 import CalendarToolbar from './components/CalendarToolbar.vue'
@@ -8,35 +8,24 @@ import SelectionToolbar from './components/SelectionToolbar.vue'
 import ShiftCalendarGrid from './components/ShiftCalendarGrid.vue'
 import ShiftTemplates from './components/ShiftTemplates.vue'
 import TemplatePicker from './components/TemplatePicker.vue'
-import {
-  calendarRange,
-  formatCalendarDays,
-  formatDayLabel,
-  formatPeriod,
-  isCalendarDate,
-  movePeriod,
-  today
-} from './domain/calendar'
-import type { CalendarMode } from './domain/calendar'
+import { formatCalendarDays, formatDayLabel, formatPeriod } from './domain/calendar'
 import { coverageByDay } from './domain/draft'
+import { scheduleTransport } from './graphql/schedule-transport'
 import { useScheduleLocale } from './locales/useScheduleLocale'
+import { useDraftNavigationGuard } from './useDraftNavigationGuard'
 import { useScheduleDraft } from './useScheduleDraft'
+import { useSchedulePeriod } from './useSchedulePeriod'
 import { useShiftEditor } from './useShiftEditor'
 
-const route = useRoute()
-const router = useRouter()
-const anchor = computed(() => {
-  const date = route.query['date']
-  return isCalendarDate(date) ? date : today()
-})
-const mode = computed<CalendarMode>(() => (route.query['view'] === 'month' ? 'month' : 'week'))
 const search = ref('')
 const collapsed = ref(false)
 const templatePanel = useTemplateRef<InstanceType<typeof ShiftTemplates>>('templatePanel')
 const calendarGrid = useTemplateRef<InstanceType<typeof ShiftCalendarGrid>>('calendarGrid')
 const { text, locale, setLocale } = useScheduleLocale()
 
-const range = computed(() => calendarRange(anchor.value, mode.value))
+const { anchor, mode, range, canGoPrevious, canGoNext, showPeriod, step, goToday } = useSchedulePeriod(() => {
+  calendarGrid.value?.revealDate()
+})
 const days = computed(() => range.value.days)
 const dayLabels = computed(() => formatCalendarDays(days.value, locale.value))
 const period = computed(() => formatPeriod(range.value, mode.value, locale.value))
@@ -60,15 +49,21 @@ const {
   fillSample,
   save,
   publish
-} = useScheduleDraft(range)
+} = useScheduleDraft(range, scheduleTransport)
+
+useDraftNavigationGuard(
+  () => dirty.value,
+  () => writing.value !== null,
+  () => text.value.discardChanges
+)
 
 const employees = computed(() => snapshot.value?.employees ?? [])
 const templates = computed(() => snapshot.value?.templates ?? [])
 const matchingEmployees = computed(() => {
-  const filter = search.value.trim().toLocaleLowerCase(locale.value)
+  const filter = search.value.trim().normalize().toLowerCase()
 
   return filter
-    ? employees.value.filter((employee) => employee.fullName.toLocaleLowerCase(locale.value).includes(filter))
+    ? employees.value.filter(({ fullName }) => fullName.normalize().toLowerCase().includes(filter))
     : employees.value
 })
 
@@ -80,7 +75,7 @@ const coverage = computed(() =>
     employees.value.map(({ id }) => id)
   )
 )
-const locked = computed(() => busy.value || loadFailed.value)
+const locked = computed(() => busy.value || loadFailed.value || conflicted.value)
 const editor = useShiftEditor(employeeIds, days, assignments, locked, update, (cell) => {
   void calendarGrid.value?.focusCell(cell)
 })
@@ -94,6 +89,7 @@ const {
   picker,
   pickerEmployeeCount,
   moveSource,
+  editingLocked,
   dragKind
 } = editor
 
@@ -102,27 +98,11 @@ const pickerTitle = computed(() =>
 )
 const limitError = computed(() => (feedback.value === 'tooManyChanges' ? text.value.tooManyChanges : null))
 const message = computed(() => {
-  if (limitError.value) return limitError.value
   if (conflicted.value) return text.value.conflict
+  if (limitError.value) return limitError.value
   if (moveSource.value) return text.value.moving
   return feedback.value ? text.value[feedback.value] : ''
 })
-
-onBeforeRouteLeave(() => !dirty.value || globalThis.confirm(text.value.discardChanges))
-
-function showPeriod(date: string, view: CalendarMode): void {
-  void router.replace({ query: { ...route.query, date, view } })
-}
-
-function step(direction: -1 | 1): void {
-  showPeriod(movePeriod(anchor.value, mode.value, direction), mode.value)
-}
-
-function goToday(): void {
-  const currentDate = today()
-  if (anchor.value === currentDate) calendarGrid.value?.revealDate()
-  else showPeriod(currentDate, mode.value)
-}
 
 async function editPickedTime(): Promise<void> {
   if (!editor.editPicked()) return
@@ -132,9 +112,9 @@ async function editPickedTime(): Promise<void> {
 }
 
 function shortcuts(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
-    if (moveSource.value) editor.cancelMove()
-    else if (selected.value.size) editor.deselect()
+  if (event.key === 'Escape' && moveSource.value) {
+    event.preventDefault()
+    editor.cancelMove()
     return
   }
 
@@ -145,10 +125,20 @@ function shortcuts(event: KeyboardEvent): void {
     event.metaKey ||
     event.altKey ||
     event.repeat ||
-    locked.value ||
-    (target instanceof HTMLElement && (target.matches('input, textarea, select') || target.isContentEditable))
+    !(target instanceof HTMLElement) ||
+    !target.closest('.schedule-workspace') ||
+    target.matches('input, textarea, select') ||
+    target.isContentEditable
   )
     return
+
+  if (event.key === 'Escape' && selected.value.size) {
+    event.preventDefault()
+    editor.deselect()
+    return
+  }
+
+  if (editingLocked.value) return
 
   if (
     (event.key === 'Backspace' || event.key === 'Delete') &&
@@ -170,7 +160,7 @@ function shortcuts(event: KeyboardEvent): void {
 }
 
 async function retryLoad(): Promise<void> {
-  await load()
+  await load(conflicted.value)
 }
 
 async function reconcile(): Promise<void> {
@@ -200,10 +190,15 @@ async function reconcile(): Promise<void> {
         <h1>{{ text.schedule }}</h1>
         <div class="schedule-header-actions">
           <span v-if="version?.publishedAt && !dirty" class="publication-label">{{ text.published }}</span>
-          <button class="button button-subtle" type="button" :disabled="!canPublish" @click="publish">
+          <button
+            class="button button-subtle"
+            type="button"
+            :disabled="!canPublish || moveSource !== null"
+            @click="publish"
+          >
             {{ writing === 'publish' ? text.publishing : text.publish }}
           </button>
-          <button class="button button-primary" type="button" :disabled="!canSave" @click="save">
+          <button class="button button-primary" type="button" :disabled="!canSave || moveSource !== null" @click="save">
             {{ writing === 'save' ? text.saving : text.save }}
           </button>
         </div>
@@ -217,7 +212,8 @@ async function reconcile(): Promise<void> {
             :cells="selected.size"
             :employees="employeeCount"
             :days="dayCount"
-            :locked="locked"
+            :locked="editingLocked"
+            :moving="moveSource !== null"
             @template="editor.openSelection"
             @clear="editor.clearSelection"
             @deselect="editor.deselect"
@@ -229,6 +225,8 @@ async function reconcile(): Promise<void> {
             :mode="mode"
             :period="period"
             :locked="writing !== null"
+            :can-go-previous="canGoPrevious"
+            :can-go-next="canGoNext"
             @mode="showPeriod(anchor, $event)"
             @previous="step(-1)"
             @next="step(1)"
@@ -277,7 +275,7 @@ async function reconcile(): Promise<void> {
           :templates="templates"
           :selection-size="selected.size"
           :invalid="invalidTime"
-          :locked="locked"
+          :locked="editingLocked"
           @apply-template="editor.applyTemplate"
           @apply-custom="editor.applyCustom"
           @drag-template="editor.dragTemplate"
@@ -290,7 +288,7 @@ async function reconcile(): Promise<void> {
         <button v-if="conflicted" class="button button-subtle" type="button" :disabled="busy" @click="reconcile">
           {{ text.refresh }}
         </button>
-        <button v-else-if="moveSource" class="button button-subtle" type="button" @click="editor.cancelMove">
+        <button v-if="moveSource" class="button button-subtle" type="button" @click="editor.cancelMove">
           {{ text.cancelMove }}
         </button>
       </div>

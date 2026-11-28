@@ -71,3 +71,13 @@ The isolated Compose check covered the schedule and status pages, including load
 Sample fill added 248 shifts to an empty month, preserved a saved shift and a pending clear in the week scenario, and rejected a batch beyond the 500-cell limit without changing the draft. The public footer links to the private GitHub repository, which requires repository access.
 
 On Windows in headless Chrome 158 at 1700 by 1024 CSS pixels, all 248 sample shifts were present by the next animation callback, 12.5 ms after triggering the action. Over 90 samples per interaction, animation callbacks averaged 240.06 per second while scrolling, 130.91 while resizing the selection, and 239.94 during drag feedback. Selection had one interval over 17 ms.
+
+## Edge-case verification
+
+The isolated Compose build passed calendar boundary, readiness retry, Unicode search, and layout checks in Chrome 158 and Firefox 150. At widths from 320 to 600 CSS pixels, the month grid kept horizontal scrolling inside the calendar. An anchor change within the same week sent a single schedule request for the initial load.
+
+Chrome also verified the native reload confirmation, pointer access to cell options after keyboard selection, focus recovery, and an exclusive move. A committed Save with a missing response recovered through conflict refresh. A stalled Publish expired after 15.5 seconds in the browser and succeeded on retry. Two full sample months stayed in the draft after a third fill exceeded the batch limit.
+
+The PostgreSQL integration suite verified the default-workspace readiness check and a simultaneous Save and Publish with one winning revision. An empty schema and a schema with only the default schedule table each returned HTTP 503 and GraphQL false.
+
+With fonts and portraits loaded in headless Chrome 158 at 1700 by 1024 CSS pixels, all 248 sample shifts were present by the next animation callback in 13.7 ms. Over 90 samples, callback rates averaged 240.06 per second for scrolling, 106.40 for selection, and 239.94 for drag feedback. The respective 95th-percentile intervals were 4.3, 16.7, and 4.3 ms. Selection had two intervals above 17 ms.
