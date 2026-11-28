@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onScopeDispose, ref, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
-import { WorkspaceReadinessDocument } from '../../graphql/__generated__/graphql'
 import { apolloClient } from '../../graphql/client'
 import { useScheduleLocale } from '../schedule/locales/useScheduleLocale'
+import { WorkspaceReadinessDocument } from './graphql/__generated__/workspaceReadiness.generated'
 
 const { text } = useScheduleLocale()
 const loading = ref(true)

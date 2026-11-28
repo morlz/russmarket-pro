@@ -1,4 +1,4 @@
-import type { ReadScheduleQuery } from '../../../graphql/__generated__/graphql'
+import type { ReadScheduleQuery } from '../graphql/__generated__/ReadSchedule.generated'
 
 export type Schedule = ReadScheduleQuery['schedule']
 export type Employee = Schedule['employees'][number]

@@ -30,3 +30,9 @@ The [product specification](shift-scheduling.md) defines the behavior and Figma 
 2. Guard unsaved changes on browser reload and navigation. Disable movement beyond supported dates. Keep keyboard moves exclusive and cancellable. Restore focus after clearing search, closing pickers, or cancelling a move. Limit numeric shortcuts to the editor.
 3. Check that the migrated scheduling workspace exists before declaring readiness. Keep the current GraphQL and PostgreSQL contracts. Exercise the mixed Save and Publish race in the integration suite.
 4. Verify delayed responses, failure recovery, date boundaries, focus and layout, draft capacity, and sample fill. Run the full checks and browser tests against an isolated Compose workspace, then verify the live update with read-only requests.
+
+## Colocated GraphQL code generation
+
+1. Replace the central client preset with the near-operation-file preset and typed document generation. Generate each operation in the `__generated__` directory beside its source document. Generate shared input and enum types once beside the canonical schema.
+2. Update client imports, Nx outputs, and ignore rules. Keep the GraphQL schema and existing operations compatible.
+3. Verify generation from a fresh worktree, the resolved toolchain pins, and the full workspace checks.

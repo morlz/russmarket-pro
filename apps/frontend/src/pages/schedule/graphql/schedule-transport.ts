@@ -1,13 +1,13 @@
 import { CombinedGraphQLErrors } from '@apollo/client'
 import { apolloClient } from '../../../graphql/client'
-import {
-  PublishScheduleDocument,
-  ReadScheduleDocument,
-  SaveScheduleDocument
-} from '../../../graphql/__generated__/graphql'
-import type { ShiftChangeInput } from '../../../graphql/__generated__/graphql'
 import type { CalendarRange } from '../domain/calendar'
 import type { CellChange, Schedule } from '../domain/draft'
+import { PublishScheduleDocument } from './__generated__/PublishSchedule.generated'
+import { ReadScheduleDocument } from './__generated__/ReadSchedule.generated'
+import { SaveScheduleDocument } from './__generated__/SaveSchedule.generated'
+import type { SaveScheduleMutationVariables } from './__generated__/SaveSchedule.generated'
+
+type ShiftChangeInput = SaveScheduleMutationVariables['input']['changes'][number]
 
 export interface SavedRevision {
   revision: number

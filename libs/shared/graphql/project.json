@@ -8,7 +8,7 @@
     "generate": {
       "command": "graphql-codegen --config libs/shared/graphql/codegen.ts",
       "dependsOn": ["^schema"],
-      "outputs": ["{workspaceRoot}/apps/frontend/src/graphql/__generated__"]
+      "outputs": ["{projectRoot}/__generated__", "{workspaceRoot}/apps/frontend/src/**/__generated__/*.generated.ts"]
     }
   }
 }

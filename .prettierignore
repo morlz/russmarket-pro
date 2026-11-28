@@ -7,7 +7,8 @@ graphify-out/
 pnpm-lock.yaml
 apps/backend/prisma/migrations/
 apps/backend/src/prisma/generated/
-apps/frontend/src/graphql/__generated__/
+apps/frontend/src/**/__generated__/
+libs/shared/graphql/__generated__/
 libs/shared/graphql/schema.graphql
 .env
 .env.*

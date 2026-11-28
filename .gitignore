@@ -12,4 +12,5 @@ graphify-out/
 !.env.example
 
 apps/backend/src/prisma/generated/
-apps/frontend/src/graphql/__generated__/
+apps/frontend/src/**/__generated__/
+libs/shared/graphql/__generated__/

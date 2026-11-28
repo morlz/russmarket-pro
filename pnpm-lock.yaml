@@ -197,9 +197,15 @@ importers:
       '@graphql-codegen/cli':
         specifier: 8.0.0
         version: 8.0.0(@types/node@26.6.11)(graphql@16.15.0)(typescript@6.0.3)
-      '@graphql-codegen/client-preset':
-        specifier: 7.0.1
-        version: 7.0.1(graphql@16.15.0)
+      '@graphql-codegen/near-operation-file-preset':
+        specifier: 6.0.2
+        version: 6.0.2(graphql@16.15.0)
+      '@graphql-codegen/typed-document-node':
+        specifier: 8.0.0
+        version: 8.0.0(graphql@16.15.0)
+      '@graphql-codegen/typescript-operations':
+        specifier: 7.0.3
+        version: 7.0.3(graphql@16.15.0)
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -651,6 +657,12 @@ packages:
 
   '@graphql-codegen/gql-tag-operations@7.0.0':
     resolution: {integrity: sha512-P3A1PX/IS0dDJeejvCV35uT9uVS1+bwwat4s5KCitvMr3OAIFsNn7K0jo9Fr/8hFM6C4bgNBvyCa0s93ERqX5Q==}
+    engines: {node: '>=22.18.0'}
+    peerDependencies:
+      graphql: ^16.0.0 || ^17.0.0
+
+  '@graphql-codegen/near-operation-file-preset@6.0.2':
+    resolution: {integrity: sha512-uY1RX2U4s4CiC/Q4Iwnd4EvqeWCO5mX/8VUh3HheTen/MJmasDMK1XNc/JtfPly7oU0QfjX1+9tn/FktsHd4iw==}
     engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
@@ -4542,6 +4554,16 @@ snapshots:
       '@graphql-codegen/visitor-plugin-common': 8.0.3(graphql@16.15.0)
       auto-bind: 5.0.1
       graphql: 16.15.0
+      tslib: 2.9.1
+
+  '@graphql-codegen/near-operation-file-preset@6.0.2(graphql@16.15.0)':
+    dependencies:
+      '@graphql-codegen/add': 8.0.0(graphql@16.15.0)
+      '@graphql-codegen/plugin-helpers': 8.0.0(graphql@16.15.0)
+      '@graphql-codegen/visitor-plugin-common': 8.0.3(graphql@16.15.0)
+      '@graphql-tools/utils': 13.2.3(graphql@16.15.0)
+      graphql: 16.15.0
+      parse-filepath: 1.0.2
       tslib: 2.9.1
 
   '@graphql-codegen/plugin-helpers@8.0.0(graphql@16.15.0)':
