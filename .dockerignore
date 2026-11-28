@@ -12,5 +12,3 @@
 tmp
 graphify-out
 apps/backend/src/prisma/generated
-apps/frontend/src/**/__generated__
-libs/shared/graphql/__generated__

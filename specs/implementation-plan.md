@@ -37,6 +37,12 @@ The [product specification](shift-scheduling.md) defines the behavior and Figma 
 2. Update client imports, Nx outputs, and ignore rules. Keep the GraphQL schema and existing operations compatible.
 3. Verify generation from a fresh worktree, the resolved toolchain pins, and the full workspace checks.
 
+## GraphQL artifacts in fresh checkouts
+
+1. Track the generated GraphQL documents and types beside their sources so a fresh checkout contains all three `__generated__` directories. Keep the existing near-operation-file preset and GraphQL contracts.
+2. Extend `pnpm verify` to check the staged schema, shared types, and per-operation outputs after generation. Report missing outputs, generated files without a source, and outdated contents.
+3. Check the artifact guard against missing, stale, and orphaned outputs. Fast-forward the main checkout without running Codegen there, confirm all six files appear from Git, and deploy the verified revision.
+
 ## Automatic worktree integration
 
 1. Make `pnpm worktree:merge` the completion step for a reviewed feature worktree. Check that its committed state is clean and includes current `origin/dev`, then run `pnpm verify` on that exact revision.

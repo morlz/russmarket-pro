@@ -22,7 +22,7 @@
     "format:check": "prettier --check .",
     "lines:check": "node tools/check-file-lines.ts",
     "smoke": "node --env-file-if-exists=.env tools/smoke.ts",
-    "verify": "pnpm format:check && pnpm lines:check && nx run-many -t lint typecheck build test && git ls-files --error-unmatch -- libs/shared/graphql/schema.graphql && git diff --exit-code -- libs/shared/graphql/schema.graphql"
+    "verify": "pnpm format:check && pnpm lines:check && nx run-many -t lint typecheck build test && node tools/check-graphql-artifacts.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
