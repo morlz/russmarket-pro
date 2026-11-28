@@ -1,0 +1,15 @@
+{
+  "name": "workspace-tools",
+  "$schema": "./node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "tools",
+  "tags": ["scope:shared", "type:tool", "env:server"],
+  "targets": {
+    "lint": {
+      "command": "eslint tools prisma.config.ts libs/shared/graphql/codegen.ts eslint.config.mjs"
+    },
+    "typecheck": {
+      "command": "tsc --project tsconfig.json"
+    }
+  }
+}

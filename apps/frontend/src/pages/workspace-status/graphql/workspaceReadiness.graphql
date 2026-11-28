@@ -1,0 +1,3 @@
+query WorkspaceReadiness {
+  workspaceReady
+}

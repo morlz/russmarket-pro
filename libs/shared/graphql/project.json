@@ -1,0 +1,14 @@
+{
+  "name": "shared-graphql",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "implicitDependencies": ["backend"],
+  "tags": ["scope:shared", "type:contract", "env:any"],
+  "targets": {
+    "generate": {
+      "command": "graphql-codegen --config libs/shared/graphql/codegen.ts",
+      "dependsOn": ["^schema"],
+      "outputs": ["{workspaceRoot}/apps/frontend/src/graphql/__generated__"]
+    }
+  }
+}

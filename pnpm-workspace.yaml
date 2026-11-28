@@ -1,0 +1,19 @@
+packages:
+  - 'apps/*'
+
+injectWorkspacePackages: true
+
+# Remove these overrides after the parent dependencies ship patched versions.
+overrides:
+  '@apollo/server>@graphql-tools/utils': '12.0.2'
+  '@prisma/config>effect': '3.22.1'
+  'graphql-config>minimatch': '11.0.1'
+
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - nx
+  - prisma
+  - vue-demi
+
+ignoredBuiltDependencies:
+  - '@apollo/protobufjs'

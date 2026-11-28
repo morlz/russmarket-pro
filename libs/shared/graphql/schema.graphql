@@ -1,0 +1,5 @@
+# Generated from the NestJS resolvers. Do not edit.
+
+type Query {
+  workspaceReady: Boolean!
+}

@@ -1,0 +1,43 @@
+{
+  "name": "backend",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/backend/src",
+  "tags": ["scope:backend", "type:app", "env:server"],
+  "targets": {
+    "prisma-generate": {
+      "command": "prisma generate",
+      "outputs": ["{projectRoot}/src/prisma/generated"]
+    },
+    "build": {
+      "command": "tsc --project apps/backend/tsconfig.json",
+      "dependsOn": ["prisma-generate"],
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "schema": {
+      "command": "node apps/backend/dist/graphql/write-schema.js",
+      "dependsOn": ["build"],
+      "outputs": ["{workspaceRoot}/libs/shared/graphql/schema.graphql"]
+    },
+    "lint": {
+      "command": "eslint apps/backend",
+      "dependsOn": ["prisma-generate"]
+    },
+    "typecheck": {
+      "command": "tsc --project apps/backend/tsconfig.json --noEmit",
+      "dependsOn": ["prisma-generate"]
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "dependsOn": ["build"],
+      "options": {
+        "commands": [
+          "tsc --project apps/backend/tsconfig.json --watch",
+          "node --watch --env-file-if-exists=.env apps/backend/dist/main.js"
+        ],
+        "parallel": true
+      }
+    }
+  }
+}

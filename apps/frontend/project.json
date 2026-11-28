@@ -1,0 +1,28 @@
+{
+  "name": "frontend",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/frontend/src",
+  "implicitDependencies": ["shared-graphql"],
+  "tags": ["scope:frontend", "type:app", "env:client"],
+  "targets": {
+    "build": {
+      "command": "pnpm --filter @russmarket/frontend exec vite build",
+      "dependsOn": ["^generate"],
+      "outputs": ["{projectRoot}/dist"]
+    },
+    "lint": {
+      "command": "eslint apps/frontend",
+      "dependsOn": ["^generate"]
+    },
+    "typecheck": {
+      "command": "pnpm --filter @russmarket/frontend exec vue-tsc --noEmit",
+      "dependsOn": ["^generate"]
+    },
+    "dev": {
+      "command": "pnpm --filter @russmarket/frontend exec vite",
+      "continuous": true,
+      "dependsOn": ["^generate"]
+    }
+  }
+}

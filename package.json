@@ -1,0 +1,42 @@
+{
+  "name": "russmarket-pro",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.26.2",
+  "nx": {
+    "includedScripts": []
+  },
+  "engines": {
+    "node": "^26.13.1"
+  },
+  "scripts": {
+    "build": "nx run-many -t build",
+    "dev": "nx run-many -t dev --parallel=2",
+    "env:setup": "node tools/setup-worktree.ts",
+    "db:up": "docker compose -f compose.yaml -f compose.dev.yaml up -d --wait db",
+    "db:stop": "docker compose -f compose.yaml -f compose.dev.yaml stop db",
+    "db:migrate": "prisma migrate deploy",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lines:check": "node tools/check-file-lines.ts",
+    "smoke": "node --env-file-if-exists=.env tools/smoke.ts",
+    "verify": "pnpm format:check && pnpm lines:check && nx run-many -t lint typecheck build && git ls-files --error-unmatch -- libs/shared/graphql/schema.graphql && git diff --exit-code -- libs/shared/graphql/schema.graphql"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/client-preset": "7.0.1",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-vue": "10.12.1",
+    "graphql": "16.14.1",
+    "nx": "24.1.0",
+    "prettier": "3.10.1",
+    "prisma": "7.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vue-eslint-parser": "10.4.2"
+  }
+}

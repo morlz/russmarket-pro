@@ -12,35 +12,35 @@ The assignment describes one scheduling workspace. Account management, employee 
 
 The main desktop view has a pale CRM shell, left navigation with a collapse action, a back control above the page title, and Save and Publish at the top right. A white calendar card fills the center. A separate white card on the right contains the template list and two custom time fields. Match the source typography, alignment, surface colors, radii, borders, padding, row heights, and cell states at the prototype's approximately 1700 by 1010 desktop rendering. Validate exact measurements against Figma properties while implementing.
 
-| Prototype step | Figma node | State to reproduce |
-| --- | --- | --- |
-| 8 | `2-5033` | Empty week, search and view tabs, three templates, disabled assignment until selection, zero coverage |
-| 9 | `2-5206` | Selected cells with blue tint and plus icons, dark toolbar with counts, Apply template, Clear, and Deselect |
-| 10 | `2-5381` | Assigned Day shifts with lavender cells and blue nonzero coverage |
-| 11 | `2-5554` | Several template colors in the same week |
-| 12 | `2-5727` | Additional selected cells with previous assignments intact |
-| 13 | `2-5901` | Custom start and end fields filled while cells are selected |
-| 14 | `2-6075` | Saturated blue custom shifts with updated totals. The canvas note calls for drag-and-drop |
-| 15 | `2-6248` | Compact month columns with duration labels and horizontal overflow |
+| Prototype step | Figma node | State to reproduce                                                                                          |
+| -------------- | ---------- | ----------------------------------------------------------------------------------------------------------- |
+| 8              | `2-5033`   | Empty week, search and view tabs, three templates, disabled assignment until selection, zero coverage       |
+| 9              | `2-5206`   | Selected cells with blue tint and plus icons, dark toolbar with counts, Apply template, Clear, and Deselect |
+| 10             | `2-5381`   | Assigned Day shifts with lavender cells and blue nonzero coverage                                           |
+| 11             | `2-5554`   | Several template colors in the same week                                                                    |
+| 12             | `2-5727`   | Additional selected cells with previous assignments intact                                                  |
+| 13             | `2-5901`   | Custom start and end fields filled while cells are selected                                                 |
+| 14             | `2-6075`   | Saturated blue custom shifts with updated totals. The canvas note calls for drag-and-drop                   |
+| 15             | `2-6248`   | Compact month columns with duration labels and horizontal overflow                                          |
 
 Use the Figma component samples for search, badge, button, employee row, calendar cell, assigned cell, and selection toolbar states. Keep calendar headers, employee names, and coverage aligned while scrolling. Preserve the schedule's controls and readable cell labels at narrower widths, with horizontal scroll confined to the calendar and the side panel placed below it when necessary. Use available space beside the calendar mode control for date navigation, which the assignment text requests. Place language selection in the CRM shell so the schedule's layout stays close to the reference. [Figma prototype](https://www.figma.com/proto/QVdDSEGTL1bWg7UmuPpoPe/%D0%A2%D0%B5%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B5-%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA?node-id=2-5033&page-id=0%3A1).
 
 ## Interactions and acceptance
 
-| ID | Scenario | Expected result |
-| --- | --- | --- |
-| SC-01 | Load the schedule | The weekly grid shows employees, assigned shifts, day headers, and coverage. Loading, errors with retry, and an empty roster are distinct states. |
-| SC-02 | Search by any part of an employee's full name | Matching rows appear regardless of case. Empty search restores the full roster. Coverage represents the schedule and remains stable while filtering. |
-| SC-03 | Change period or switch between week and month | Previous and next move by the selected period. Weeks start Monday. The mode toggle keeps the current date in view. Include every date in the month and show compact durations. Keep unsaved edits across navigation. |
-| SC-04 | Select a cell, multiple cells, or a range | Highlight the actual selection. The toolbar reports cell, employee, and day counts. Deselect clears selection and Clear removes shifts only from selected cells. Support pointer and keyboard input. |
-| SC-05 | Assign a Morning, Day, or Evening template | Pick a template from a cell, the selection toolbar, or the side panel. The selected cells immediately show the reusable template's times and duration. Templates remain available after use. |
-| SC-06 | Open quick assignment from a date header | A menu lists the three templates and makes the target clear. Apply to selected employees on that date if any are selected in its column. Otherwise apply to visible employees with empty cells on that date, with the target count shown before applying. |
-| SC-07 | Apply a custom shift or edit a shift | With one or more selected cells, enter a valid start and end time and apply. Valid edits replace the selected assignments in the draft. Invalid or equal times show feedback and preserve the prior draft. |
-| SC-08 | Drag a template or an assigned shift | Dropping a template assigns a copy to the target. Dragging an assigned shift moves it to an empty target and clears its source. Cancelled or invalid drops preserve both cells. Provide equivalent keyboard actions. |
-| SC-09 | Assign or clear shifts | The affected date's coverage updates immediately. Count assigned employees once per date. Zero uses the reference's pale red state. Positive counts use pale blue. Week shows time range and duration. Month shows duration with full details available on focus or inspection. |
-| SC-10 | Save edits and reload | Persist all edited cells, including clears, atomically. Failed saves retain local edits and show retry feedback. A stale revision produces a conflict and keeps the unsaved draft visible. |
-| SC-11 | Publish a saved draft | Save must succeed before Publish is available. Publish changes the saved record's status and timestamp. It creates no separate snapshot. Saving changed cells after publication returns the schedule to draft. Repeated publish requests have the same effect as the first. |
-| SC-12 | Switch between Russian and English | Dates, labels, validation, coverage descriptions, and accessible names follow the chosen locale. Selection, date, and unsaved edits survive the switch. The Russian mode matches the supplied design. |
+| ID    | Scenario                                       | Expected result                                                                                                                                                                                                                                                                 |
+| ----- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SC-01 | Load the schedule                              | The weekly grid shows employees, assigned shifts, day headers, and coverage. Loading, errors with retry, and an empty roster are distinct states.                                                                                                                               |
+| SC-02 | Search by any part of an employee's full name  | Matching rows appear regardless of case. Empty search restores the full roster. Coverage represents the schedule and remains stable while filtering.                                                                                                                            |
+| SC-03 | Change period or switch between week and month | Previous and next move by the selected period. Weeks start Monday. The mode toggle keeps the current date in view. Include every date in the month and show compact durations. Keep unsaved edits across navigation.                                                            |
+| SC-04 | Select a cell, multiple cells, or a range      | Highlight the actual selection. The toolbar reports cell, employee, and day counts. Deselect clears selection and Clear removes shifts only from selected cells. Support pointer and keyboard input.                                                                            |
+| SC-05 | Assign a Morning, Day, or Evening template     | Pick a template from a cell, the selection toolbar, or the side panel. The selected cells immediately show the reusable template's times and duration. Templates remain available after use.                                                                                    |
+| SC-06 | Open quick assignment from a date header       | A menu lists the three templates and makes the target clear. Apply to selected employees on that date if any are selected in its column. Otherwise apply to visible employees with empty cells on that date, with the target count shown before applying.                       |
+| SC-07 | Apply a custom shift or edit a shift           | With one or more selected cells, enter a valid start and end time and apply. Valid edits replace the selected assignments in the draft. Invalid or equal times show feedback and preserve the prior draft.                                                                      |
+| SC-08 | Drag a template or an assigned shift           | Dropping a template assigns a copy to the target. Dragging an assigned shift moves it to an empty target and clears its source. Cancelled or invalid drops preserve both cells. Provide equivalent keyboard actions.                                                            |
+| SC-09 | Assign or clear shifts                         | The affected date's coverage updates immediately. Count assigned employees once per date. Zero uses the reference's pale red state. Positive counts use pale blue. Week shows time range and duration. Month shows duration with full details available on focus or inspection. |
+| SC-10 | Save edits and reload                          | Persist all edited cells, including clears, atomically. Failed saves retain local edits and show retry feedback. A stale revision produces a conflict and keeps the unsaved draft visible.                                                                                      |
+| SC-11 | Publish a saved draft                          | Save must succeed before Publish is available. Publish changes the saved record's status and timestamp. It creates no separate snapshot. Saving changed cells after publication returns the schedule to draft. Repeated publish requests have the same effect as the first.     |
+| SC-12 | Switch between Russian and English             | Dates, labels, validation, coverage descriptions, and accessible names follow the chosen locale. Selection, date, and unsaved edits survive the switch. The Russian mode matches the supplied design.                                                                           |
 
 ## Data and contract
 

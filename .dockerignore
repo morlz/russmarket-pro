@@ -1,0 +1,15 @@
+.git
+.github
+.nx
+**/.nx
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+**/.env
+**/.env.*
+tmp
+graphify-out
+apps/backend/src/prisma/generated
+apps/frontend/src/graphql/__generated__

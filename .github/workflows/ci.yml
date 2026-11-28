@@ -1,0 +1,25 @@
+name: Verify
+
+on:
+  push:
+    branches: [dev, 'feature/**']
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@10.26.2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
