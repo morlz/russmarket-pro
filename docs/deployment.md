@@ -18,10 +18,12 @@ release=$(readlink -f "$base/current")
 docker compose --project-directory "$release" --env-file "$base/deploy.env" \
   -f "$release/compose.yaml" -f "$base/compose.nebula.yaml" ps --all
 systemctl is-enabled russmarket-pro.service
-curl --fail --show-error https://pro.russmarket.moonlightentry.space/healthz
+curl --fail --show-error http://127.0.0.1:18120/healthz
 ```
 
-For an update, back up PostgreSQL before schema changes. Stage the reviewed source under a new release directory and use that directory in the Compose command with `up -d --build --wait`. Keep the Compose project name, PostgreSQL volume, and deployment environment stable.
+From an external client, verify the [public HTTPS health endpoint](https://pro.russmarket.moonlightentry.space/healthz) and open the scheduler.
+
+For an update, back up PostgreSQL before schema changes. Stage the reviewed source under a new release directory and use that directory in the Compose command with `up -d --build --wait`. For a frontend-only update, use `up -d --no-deps --build --wait web`. Keep the Compose project name, PostgreSQL volume, and deployment environment stable.
 
 Compose updates the live services immediately. Verify the migration, public health endpoint, and schedule query before pointing `current` at the new release. If a check fails and the migrated schema supports the previous release, rerun Compose from the release still referenced by `current` to restore its services.
 
