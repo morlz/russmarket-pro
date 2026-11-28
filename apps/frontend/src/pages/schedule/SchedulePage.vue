@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import '@fontsource-variable/inter'
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
-import { onBeforeRouteLeave, RouterLink, useRoute } from 'vue-router'
+import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
 import CalendarIcon from './components/CalendarIcon.vue'
 import CalendarSidebar from './components/CalendarSidebar.vue'
 import CalendarToolbar from './components/CalendarToolbar.vue'
@@ -25,9 +24,12 @@ import { useScheduleDraft } from './useScheduleDraft'
 import { useShiftEditor } from './useShiftEditor'
 
 const route = useRoute()
-const initialDate = route.query['date']
-const anchor = ref(isCalendarDate(initialDate) ? initialDate : today())
-const mode = ref<CalendarMode>(route.query['view'] === 'month' ? 'month' : 'week')
+const router = useRouter()
+const anchor = computed(() => {
+  const date = route.query['date']
+  return isCalendarDate(date) ? date : today()
+})
+const mode = computed<CalendarMode>(() => (route.query['view'] === 'month' ? 'month' : 'week'))
 const search = ref('')
 const collapsed = ref(false)
 const templatePanel = useTemplateRef<InstanceType<typeof ShiftTemplates>>('templatePanel')
@@ -51,9 +53,11 @@ const {
   feedback,
   canSave,
   canPublish,
+  canFillSample,
   version,
   load,
   update,
+  fillSample,
   save,
   publish
 } = useScheduleDraft(range)
@@ -106,14 +110,18 @@ const message = computed(() => {
 
 onBeforeRouteLeave(() => !dirty.value || globalThis.confirm(text.value.discardChanges))
 
+function showPeriod(date: string, view: CalendarMode): void {
+  void router.replace({ query: { ...route.query, date, view } })
+}
+
 function step(direction: -1 | 1): void {
-  anchor.value = movePeriod(anchor.value, mode.value, direction)
+  showPeriod(movePeriod(anchor.value, mode.value, direction), mode.value)
 }
 
 function goToday(): void {
   const currentDate = today()
   if (anchor.value === currentDate) calendarGrid.value?.revealDate()
-  else anchor.value = currentDate
+  else showPeriod(currentDate, mode.value)
 }
 
 async function editPickedTime(): Promise<void> {
@@ -221,7 +229,7 @@ async function reconcile(): Promise<void> {
             :mode="mode"
             :period="period"
             :locked="writing !== null"
-            @mode="mode = $event"
+            @mode="showPeriod(anchor, $event)"
             @previous="step(-1)"
             @next="step(1)"
             @today="goToday"
@@ -277,8 +285,8 @@ async function reconcile(): Promise<void> {
         />
       </div>
 
-      <div v-if="message" class="schedule-feedback" role="status">
-        <span>{{ message }}</span>
+      <div class="schedule-feedback" :class="{ 'has-feedback': message }">
+        <span role="status">{{ message }}</span>
         <button v-if="conflicted" class="button button-subtle" type="button" :disabled="busy" @click="reconcile">
           {{ text.refresh }}
         </button>
@@ -286,6 +294,20 @@ async function reconcile(): Promise<void> {
           {{ text.cancelMove }}
         </button>
       </div>
+
+      <footer class="schedule-footer">
+        <button
+          class="button button-subtle"
+          type="button"
+          :disabled="!canFillSample || moveSource !== null"
+          @click="fillSample"
+        >
+          {{ text.fillSample }}
+        </button>
+        <a href="https://github.com/morlz/russmarket-pro" target="_blank" rel="noopener noreferrer">
+          {{ text.githubRepository }}
+        </a>
+      </footer>
     </main>
 
     <TemplatePicker

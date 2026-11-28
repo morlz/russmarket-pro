@@ -17,3 +17,9 @@ The [product specification](shift-scheduling.md) defines the behavior and Figma 
 - Begin with synthetic employees and one schedule. Use an idempotent demo seed so updates never reset saved shifts. Use Figma's supplied visual assets where permission and access allow. Use approved or synthetic replacements for any demo portraits that cannot be reused and record the substitution during visual review.
 - The initial calendar can open on the current week. Use a fixed Monday-first range in visual fixtures so screenshots are reproducible. Choose intervals with a half-open internal representation and map the public inclusive query at the API boundary.
 - Keep feature worktree environments separate. Run contract checks and end-to-end tests against their own local Postgres and Compose services before integration.
+
+## Hosted demo follow-up
+
+1. Add a bilingual footer to the scheduler with sample fill and the GitHub repository. Generate shifts from existing templates for the displayed period and full roster. Preserve saved assignments and pending edits, including clears. Use the existing draft and Save flow.
+2. Keep the selected date and calendar mode in the URL so they survive reload. Give the status page consistent base styles across entry points and route unrecognized page URLs to the scheduler.
+3. Exercise both pages on the hosted demo and the complete scheduling workflow against an isolated PostgreSQL workspace. Verify desktop and narrow layouts, both locales, the footer, draft limits, recovery paths, and Save and Publish. Review the changes, merge into `dev`, and verify the same release on Rig12.

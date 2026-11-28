@@ -9,11 +9,18 @@ import {
 import type { ShiftChangeInput } from '../../graphql/__generated__/graphql'
 import { apolloClient } from '../../graphql/client'
 import type { CalendarRange } from './domain/calendar'
-import { applyDraft, cellKey, displayedAssignments, savedAssignments } from './domain/draft'
+import { applyDraft, cellKey, displayedAssignments, sampleShiftChanges, savedAssignments } from './domain/draft'
 import type { CellChange, Draft, Schedule } from './domain/draft'
 
 type WriteAction = 'save' | 'publish'
-type Feedback = 'saveFailed' | 'publishFailed' | 'savedMessage' | 'publishedMessage' | 'tooManyChanges'
+type Feedback =
+  | 'saveFailed'
+  | 'publishFailed'
+  | 'savedMessage'
+  | 'publishedMessage'
+  | 'tooManyChanges'
+  | 'sampleFilled'
+  | 'sampleFull'
 
 interface SavedRevision {
   revision: number
@@ -52,6 +59,9 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>) {
   const busy = computed(() => loading.value || writing.value !== null)
   const canWrite = computed(() => snapshot.value !== null && !busy.value && !conflicted.value && !loadFailed.value)
   const canSave = computed(() => canWrite.value && (dirty.value || version.value?.revision === 0))
+  const canFillSample = computed(
+    () => canWrite.value && Boolean(snapshot.value?.employees.length && snapshot.value.templates.length)
+  )
   const canPublish = computed(
     () =>
       canWrite.value &&
@@ -125,6 +135,21 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>) {
     draft.value = next
     feedback.value = null
     return true
+  }
+
+  function fillSample(): void {
+    const current = snapshot.value
+    if (!current || !canFillSample.value) return
+
+    const changes = sampleShiftChanges(
+      range.value.days,
+      current.employees.map(({ id }) => id),
+      current.templates,
+      assignments.value,
+      draft.value
+    )
+    if (!changes.length) feedback.value = 'sampleFull'
+    else if (update(changes)) feedback.value = 'sampleFilled'
   }
 
   function acknowledge(revision: SavedRevision): void {
@@ -228,9 +253,11 @@ export function useScheduleDraft(range: ComputedRef<CalendarRange>) {
     feedback,
     canSave,
     canPublish,
+    canFillSample,
     version,
     load,
     update,
+    fillSample,
     save,
     publish
   }

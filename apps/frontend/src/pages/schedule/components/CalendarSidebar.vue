@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import type { CalendarLocale } from '../domain/calendar'
 import type { CalendarMessages } from '../locales/en'
 import { russianLanguageName } from '../locales/ru'
 import CalendarIcon from './CalendarIcon.vue'
 
+const route = useRoute()
 const props = defineProps<{
   text: CalendarMessages
   locale: CalendarLocale
@@ -31,7 +32,7 @@ defineEmits<{
       </RouterLink>
       <RouterLink
         class="sidebar-item is-active"
-        :to="{ name: 'schedule' }"
+        :to="{ name: 'schedule', query: route.query }"
         :aria-label="text.shifts"
         aria-current="page"
       >

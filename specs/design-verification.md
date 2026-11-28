@@ -41,6 +41,8 @@ Use a fresh Compose workspace with the demo migration. Open `/?date=2026-06-01&v
 6. Save, refresh, and verify rehydration. Publish the saved revision. Save a later change and check that the status returns to draft. Use a second client to verify that a stale revision leaves unsaved edits visible.
 7. Check English and Russian on desktop and a narrow viewport. Verify persistence of locale, no document-level horizontal overflow, and access to the template panel and actions by keyboard.
 8. Measure scrolling, selection, and drag feedback while a full 31-day grid contains test shifts. Record the browser, viewport, display refresh rate, frame intervals, and any dropped frames alongside the release verification.
+9. Reload a navigated period and verify the date and calendar mode survive. Compare a direct visit to `/status` with the sidebar route. Check its retry action and verify an unrecognized page URL returns to the schedule.
+10. Fill a week and a month from the footer. Verify the result stays in the draft, existing assignments and pending clears are preserved, and repeating the action creates no extra edits. Check the GitHub link, both languages, and the narrow layout.
 
 ## Verified release behavior
 
@@ -61,3 +63,11 @@ The final production build was measured in foreground desktop Chrome 158 on Wind
 | Drag feedback   |     90 |   227.39 |          4.3 ms |          16.7 ms |                      0 |
 
 The measured interactions sustained 60 FPS on average in this desktop configuration. The sample records browser callback timing and occasional slower frames. Selection and drag feedback reuse unaffected cell trees within each employee row, and the scroll area contains grid painting.
+
+## Hosted demo follow-up
+
+The isolated Compose check covered the schedule and status pages, including loading and retry, search, both calendar modes, deep-link reload, keyboard and pointer editing, coverage, locale persistence, and the footer at desktop and 390 px widths. Save and Publish passed with PostgreSQL, including failed requests, stale revisions, refresh while retaining draft edits, and saving new changes after publishing.
+
+Sample fill added 248 shifts to an empty month, preserved a saved shift and a pending clear in the week scenario, and rejected a batch beyond the 500-cell limit without changing the draft. The public footer links to the private GitHub repository, which requires repository access.
+
+On Windows in headless Chrome 158 at 1700 by 1024 CSS pixels, all 248 sample shifts were present by the next animation callback, 12.5 ms after triggering the action. Over 90 samples per interaction, animation callbacks averaged 240.06 per second while scrolling, 130.91 while resizing the selection, and 239.94 during drag feedback. Selection had one interval over 17 ms.

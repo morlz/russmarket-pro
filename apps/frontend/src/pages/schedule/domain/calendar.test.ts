@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { calendarRange, isCalendarDate, movePeriod, parseTime, shiftDuration } from './calendar.ts'
-import { applyDraft, cellKey, coverageByDay, displayedAssignments, quickTargets, rectangle } from './draft.ts'
-import type { CellAddress, CellChange, Draft, ShiftValue } from './draft'
+import {
+  applyDraft,
+  cellKey,
+  coverageByDay,
+  displayedAssignments,
+  quickTargets,
+  rectangle,
+  sampleShiftChanges
+} from './draft.ts'
+import type { CellAddress, CellChange, Draft, ShiftTemplate, ShiftValue } from './draft'
 
 const first = { employeeId: 'first', date: '2026-06-01' }
 const second = { employeeId: 'second', date: '2026-06-01' }
@@ -96,6 +104,37 @@ await test('date assignment prefers selected staff and fills only empty visible 
   assert.deepEqual(quickTargets(first.date, visibleIds, [otherPeriod, first, hidden], assigned), [first])
   assert.equal(coverageByDay(assigned, [first.date, otherPeriod.date], visibleIds).get(first.date), 1)
   assert.equal(coverageByDay(assigned, [first.date, otherPeriod.date], visibleIds).get(otherPeriod.date), 0)
+})
+
+await test('sample fill preserves saved shifts, pending shifts, and pending clears', () => {
+  const nextDay = '2026-06-02'
+  const days = [first.date, nextDay]
+  const employees = [first.employeeId, second.employeeId]
+  const templates: ShiftTemplate[] = [
+    { id: morning.templateId, kind: 'MORNING', startMinute: morning.startMinute, endMinute: morning.endMinute },
+    { id: evening.templateId, kind: 'EVENING', startMinute: evening.startMinute, endMinute: evening.endMinute }
+  ]
+  const saved = new Map([
+    [cellKey(first), morning],
+    [cellKey(second), morning]
+  ])
+  const clear = { address: first, shift: null }
+  const pending = { address: { ...second, date: nextDay }, shift: evening }
+  const draft = applyDraft(new Map(), saved, [clear, pending])
+  assert.ok(draft)
+
+  const visible = displayedAssignments(saved, draft, days)
+  const changes = sampleShiftChanges(days, employees, templates, visible, draft)
+  assert.deepEqual(changes, [{ address: { ...first, date: nextDay }, shift: evening }])
+  assert.deepEqual(sampleShiftChanges(days, employees, [], visible, draft), [])
+
+  const filled = applyDraft(draft, saved, changes)
+  assert.ok(filled)
+  const updated = displayedAssignments(saved, filled, days)
+  assert.deepEqual(filled.get(cellKey(first)), clear)
+  assert.deepEqual(filled.get(cellKey(pending.address)), pending)
+  assert.deepEqual(updated.get(cellKey(second)), morning)
+  assert.deepEqual(sampleShiftChanges(days, employees, templates, updated, filled), [])
 })
 
 await test('range selection contains every cell in the rectangle regardless of drag direction', () => {

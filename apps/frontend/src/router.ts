@@ -4,5 +4,5 @@ import { workspaceStatusRoute } from './pages/workspace-status/WorkspaceStatusPa
 
 export const router = createRouter({
   history: createWebHistory(),
-  routes: [scheduleRoute, workspaceStatusRoute]
+  routes: [scheduleRoute, workspaceStatusRoute, { path: '/:pathMatch(.*)*', redirect: { name: 'schedule' } }]
 })

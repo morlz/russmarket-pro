@@ -79,6 +79,30 @@ export function applyDraft(draft: Draft, saved: Assignments, changes: readonly C
   return next.size <= maxPendingCells ? next : null
 }
 
+export function sampleShiftChanges(
+  days: readonly string[],
+  employeeIds: readonly string[],
+  templates: readonly ShiftTemplate[],
+  assignments: Assignments,
+  draft: Draft
+): CellChange[] {
+  const shifts = templates.map(templateShift)
+  const changes: CellChange[] = []
+  if (!shifts.length) return changes
+
+  for (const [dayIndex, date] of days.entries()) {
+    for (const [employeeIndex, employeeId] of employeeIds.entries()) {
+      const address = { employeeId, date }
+      const key = cellKey(address)
+      const shift = shifts[(dayIndex + employeeIndex) % shifts.length]
+
+      if (shift && !assignments.has(key) && !draft.has(key)) changes.push({ address, shift })
+    }
+  }
+
+  return changes
+}
+
 export function coverageByDay(
   assignments: Assignments,
   days: readonly string[],

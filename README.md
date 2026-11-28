@@ -2,7 +2,7 @@
 
 Employee shift scheduling with Vue, NestJS GraphQL, Prisma, and PostgreSQL in an Nx workspace. Browse a week or month, assign and edit shifts, track daily coverage, and save or publish the schedule. Russian is the default and English is available in the sidebar. See the [specification](specs/shift-scheduling.md), [API contract](specs/schedule-api.md), and [implementation plan](specs/implementation-plan.md).
 
-The [public demo](https://pro.russmarket.moonlightentry.space/) uses a synthetic roster and an editable shared schedule.
+The [public demo](https://pro.russmarket.moonlightentry.space/) uses a synthetic roster and an editable shared schedule. Use **Fill sample data** at the bottom of the scheduler to add example shifts to the displayed period before saving. The footer also links to the source repository.
 
 ## Run locally
 

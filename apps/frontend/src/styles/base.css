@@ -1,0 +1,21 @@
+:root {
+  --schedule-ink: #101012;
+  --schedule-muted: #6d6d75;
+  --schedule-shell: #f2f3f7;
+  --schedule-divider: #dedee3;
+  --schedule-surface: #ffffff;
+  --schedule-dark: #3c3c43;
+  --schedule-blue: #5b7dec;
+  --schedule-blue-solid: #4c6edb;
+  --schedule-blue-text: #1c4ae5;
+  --schedule-blue-soft: #e8edfc;
+
+  background: var(--schedule-shell);
+  color: var(--schedule-ink);
+  font-family: 'Inter Variable', Arial, sans-serif;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+}
