@@ -18,6 +18,8 @@ pnpm db:migrate
 pnpm dev
 ```
 
+Installing development dependencies generates the Prisma Client for backend TypeScript. After a schema change, run `pnpm nx run backend:prisma-generate` to refresh the client in your editor.
+
 Open the frontend URL printed by Vite. The first migration run initializes a synthetic roster and reusable templates. The scheduler opens on the current week. For a fixed reference week use `/?date=2026-06-01&view=week`. The database readiness page is at `/status`.
 
 Stop the development servers with Ctrl+C and the local database with `pnpm db:stop`. The worktree's PostgreSQL volume retains its data.

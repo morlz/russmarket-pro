@@ -8,6 +8,8 @@ RUN npm install --global pnpm@12.23.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/backend/package.json apps/backend/
 COPY apps/frontend/package.json apps/frontend/
+COPY prisma.config.ts ./
+COPY apps/backend/prisma/schema.prisma apps/backend/prisma/
 RUN --mount=type=cache,id=russmarket-pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --store-dir=/pnpm/store
 
@@ -22,7 +24,6 @@ RUN --mount=type=cache,id=russmarket-pnpm,target=/pnpm/store \
     pnpm --filter @russmarket/backend deploy --prod --prefer-offline --store-dir=/pnpm/store /runtime
 
 FROM dependencies AS migrate
-COPY prisma.config.ts ./
 COPY apps/backend/prisma/ apps/backend/prisma/
 CMD ["pnpm", "db:migrate"]
 

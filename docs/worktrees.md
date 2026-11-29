@@ -17,7 +17,7 @@ pnpm dev
 
 Run local commands in a fresh shell from the owning worktree. Shell environment variables take precedence over `.env`. Keep `COMPOSE_PROJECT_NAME`, `DATABASE_URL`, `POSTGRES_PASSWORD`, and the port variables unset in that shell so every command uses the owning worktree's configuration.
 
-Compose uses the project name to scope networks, containers, image tags, and the database volume. Worktrees have separate `node_modules` directories, Nx cache, build outputs, and Prisma client. Each checkout includes the tracked GraphQL outputs beside their sources. pnpm can reuse its package download store safely.
+Compose uses the project name to scope networks, containers, image tags, and the database volume. Worktrees have separate `node_modules` directories, Nx cache, build outputs, and Prisma client. Installing development dependencies generates the Prisma client without connecting to PostgreSQL. Keep it available while editing the worktree so the backend TypeScript imports resolve. Each checkout includes the tracked GraphQL outputs beside their sources. pnpm can reuse its package download store safely.
 
 When `origin/dev` advances, integrate it in your own worktree and re-run the affected checks.
 

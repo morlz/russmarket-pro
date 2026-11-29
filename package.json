@@ -11,6 +11,7 @@
     "node": "^26.13.1"
   },
   "scripts": {
+    "prepare": "prisma generate",
     "build": "nx run-many -t build",
     "dev": "nx run-many -t dev --parallel=2",
     "env:setup": "node tools/setup-worktree.ts",

@@ -48,3 +48,9 @@ The [product specification](shift-scheduling.md) defines the behavior and Figma 
 1. Make `pnpm worktree:merge` the completion step for a reviewed feature worktree. Check that its committed state is clean and includes current `origin/dev`, then run `pnpm verify` on that exact revision.
 2. Squash unpublished feature history and preserve published branch history. Publish the reviewed feature and its integration commit together with an atomic fast-forward push. If `dev` advanced, update the feature and verify the new result before retrying. Fast-forward the clean local `dev` checkout after publication.
 3. Exercise fast-forward, squash, repeat runs, failed checks, pending Git operations, dirty checkouts, and competing updates against an isolated Git remote. Run the workspace checks, use the completion command to integrate this change, and deploy the merged revision to the hosted demo.
+
+## Prisma types on first install
+
+1. Generate the backend Prisma Client when installing development dependencies so the editor and standalone TypeScript compiler can resolve the database types immediately. Keep the existing schema and generated module locations.
+2. Include the Prisma configuration and schema in the Docker dependency stage that runs the same install. Keep the generated client in active worktrees for editing and type checks.
+3. Verify a fresh install without a database URL, run the standalone backend, frontend, and tools type checks, and exercise the Docker build. Integrate the verified revision and check the hosted demo after deploying it.

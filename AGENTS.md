@@ -32,6 +32,7 @@
 ## Worktree isolation and cleanup
 
 - Use the [worktree setup](docs/worktrees.md) for a worktree's own `.env`, ports, Compose project, and PostgreSQL volume. Run from the owning worktree and keep Git operations scoped to it.
+- Keep the generated Prisma Client available in worktrees used for editing. It supplies the backend TypeScript types.
 - Keep temporary files under `<project root>/tmp/<task>`. Stop task-owned writers when done. Clean verified disposable scratch and unneeded transient outputs created for this task. Preserve deliverables, persistent data, shared dependencies and caches, unrelated work, and Graphify.
 - Before removal, resolve and inventory the exact absolute task path. Check that it belongs to this task, contains no tracked or unrelated changes, and has no active operating-system process or other active chat using it. Check all ancestors and descendants for reparse points. Preserve any target with unverified ownership or consumers. Never remove a parent scratch directory or traverse a link during cleanup.
 - Remove clean temporary Git worktrees with `git worktree remove <absolute-path>` after confirming their commits remain reachable. Preserve branches. On Windows, use native PowerShell `Remove-Item -LiteralPath <absolute-path> -Recurse -ErrorAction Stop` for verified ordinary task directories. Use no forced deletion or permission changes. Verify path absence and Git registration afterwards. Report any blocker and only observed reclaimed bytes.
